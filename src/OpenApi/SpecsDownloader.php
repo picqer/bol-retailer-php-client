@@ -15,8 +15,27 @@ class SpecsDownloader
         ],
     ];
 
+    /**
+     * The Offers API v11 is only published as YAML (in the API registry), the generators use the JSON conversion of it.
+     */
+    private const YAML_SPECS = [
+        [
+            'source' => 'https://api.bol.com/registry/api-definitions/offers/offers-v11.yaml',
+            'target' => 'offers-v11.json',
+        ],
+    ];
+
     public static function run(): void
     {
+        foreach (static::YAML_SPECS as $spec) {
+            $sourceFile = file_get_contents($spec['source']);
+            $parsed = \Symfony\Component\Yaml\Yaml::parse($sourceFile);
+
+            $sourceTidied = json_encode($parsed, JSON_PRETTY_PRINT + JSON_UNESCAPED_SLASHES + JSON_UNESCAPED_UNICODE);
+
+            file_put_contents(__DIR__ . DIRECTORY_SEPARATOR . $spec['target'], $sourceTidied);
+        }
+
         foreach (static::SPECS as $spec) {
             $sourceFile = file_get_contents($spec['source']);
 

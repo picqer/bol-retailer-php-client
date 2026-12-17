@@ -25,7 +25,8 @@ class ModelGenerator
     public function __construct()
     {
         $retailer = (new SwaggerSpecs())->load(__DIR__ . '/retailer.json')
-            ->merge((new SwaggerSpecs())->load(__DIR__ . '/shared.json'));
+            ->merge((new SwaggerSpecs())->load(__DIR__ . '/shared.json'))
+            ->mergeOffersV11((new SwaggerSpecs())->load(__DIR__ . '/offers-v11.json'));
 
         $this->specs = $retailer->getSpecs();
     }
@@ -198,7 +199,9 @@ class ModelGenerator
 
             $code[] = '     */';
 
-            if (isset($propDefinition['type']) && $propDefinition['type'] == 'array') {
+            // In a PATCH request an omitted field means 'unchanged', where an empty array would mean 'clear'
+            $isPatchRequest = strpos($type, 'Patch') === 0;
+            if (isset($propDefinition['type']) && $propDefinition['type'] == 'array' && ! $isPatchRequest) {
                 $code[] = sprintf('    public $%s = [];', $this->kebabCaseToCamelCase($name));
             } else {
                 $code[] = sprintf('    public $%s;', $this->kebabCaseToCamelCase($name));

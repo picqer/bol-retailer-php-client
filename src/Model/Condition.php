@@ -15,25 +15,37 @@ class Condition extends AbstractModel
     public function getModelDefinition(): array
     {
         return [
-            'name' => [ 'model' => null, 'enum' => null, 'array' => false ],
             'category' => [ 'model' => null, 'enum' => null, 'array' => false ],
+            'state' => [ 'model' => null, 'enum' => null, 'array' => false ],
             'comment' => [ 'model' => null, 'enum' => null, 'array' => false ],
+            'grade' => [ 'model' => null, 'enum' => null, 'array' => false ],
+            'margin' => [ 'model' => null, 'enum' => null, 'array' => false ],
         ];
     }
 
     /**
-     * @var string The condition of the offered product.
-     */
-    public $name;
-
-    /**
-     * @var string The category of the condition. If not given NEW or SECONDHAND is derived from NAME.
+     * @var string
      */
     public $category;
+
+    /**
+     * @var string
+     */
+    public $state;
 
     /**
      * @var string The description of the condition of the product. Only allowed if name is not NEW and may not contain
      * e-mail addresses.
      */
     public $comment;
+
+    /**
+     * @var string
+     */
+    public $grade;
+
+    /**
+     * @var bool Indicates if there is a margin adjustment due to the condition.
+     */
+    public $margin;
 }

@@ -1,0 +1,26 @@
+HTTP/1.1 200 OK
+Server: nginx
+Date: Thu, 17 Dec 2026 08:00:00 GMT
+X-RateLimit-Limit: 10
+X-RateLimit-Remaining: 9
+X-RateLimit-Reset: 1
+Content-Type: application/vnd.retailer.v11+json;charset=UTF-8
+
+{
+  "offers": [
+    {
+      "offerId": "6ff736b5-cdd0-4150-8c67-78269ee986f5",
+      "ean": "8718526069303",
+      "lastModifiedDateTime": "2026-12-01T10:00:00Z",
+      "reference": "AX1234",
+      "onHoldByRetailer": false,
+      "stock": { "amount": 5, "correctedStock": 5, "managedByRetailer": true },
+      "countryAvailabilities": [ { "countryCode": "NL", "forSale": true }, { "countryCode": "BE", "forSale": false } ],
+      "condition": { "category": "SECONDHAND", "state": "GOOD", "comment": "Small scratch" },
+      "product": { "bolProductId": "9300000000000" },
+      "pricing": { "bundlePrices": [ { "quantity": 1, "unitPrice": 12.99 }, { "quantity": 5, "unitPrice": 10.99 } ] },
+      "fulfilment": { "method": "FBR", "schedule": "MY_DELIVERY_PROMISE", "deliveryPromise": { "minimumDaysToCustomer": 1, "maximumDaysToCustomer": 3, "ultimateOrderTime": "23:00" } }
+    }
+  ],
+  "page": { "pageSize": 50, "nextCursor": "abc" }
+}

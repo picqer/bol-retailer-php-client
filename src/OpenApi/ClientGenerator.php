@@ -24,7 +24,8 @@ class ClientGenerator
     public function __construct()
     {
         $retailer = (new SwaggerSpecs())->load(__DIR__ . '/retailer.json')
-            ->merge((new SwaggerSpecs())->load(__DIR__ . '/shared.json'));
+            ->merge((new SwaggerSpecs())->load(__DIR__ . '/shared.json'))
+            ->mergeOffersV11((new SwaggerSpecs())->load(__DIR__ . '/offers-v11.json'));
         $this->specs = $retailer->getSpecs();
     }
 
@@ -106,7 +107,7 @@ class ClientGenerator
 
         $code[] = '';
         $code[] = '    /**';
-        $code[] = $this->wrapComment($methodDefinition['description'], '     * ');
+        $code[] = $this->wrapComment($methodDefinition['description'] ?? $methodDefinition['summary'], '     * ');
         $this->addParamsPhpDoc($arguments, $code);
         $code[] = sprintf('     * @return %s', $returnType['doc']);
         $code[] = '     * @throws Exception\ConnectException when an error occurred in the HTTP connection.';
@@ -125,7 +126,7 @@ class ClientGenerator
         $this->addBodyParam($arguments, $code);
         $this->addFormData($arguments, $code);
 
-        $responseContent = $methodDefinition['responses']['200']['content'] ?? $methodDefinition['responses']['202']['content'] ?? $methodDefinition['responses']['400']['content'] ?? null;
+        $responseContent = $methodDefinition['responses']['200']['content'] ?? $methodDefinition['responses']['201']['content'] ?? $methodDefinition['responses']['202']['content'] ?? $methodDefinition['responses']['204']['content'] ?? $methodDefinition['responses']['400']['content'] ?? null;
         $code[] = sprintf('            \'produces\' => \'%s\',', array_keys($responseContent)[0]);
 
         if ($methodDefinition['requestBody']['content'] ?? false) {
@@ -144,7 +145,13 @@ class ClientGenerator
         $this->addResponseTypes($methodDefinition['responses'], $code);
 
         $code[] = '';
-        if (isset($returnType['property']) && $nullableReturnType) {
+        if ($returnType['php'] === 'void') {
+            $code[] = sprintf(
+                '        $this->request(\'%s\', $url, %s, $responseTypes);',
+                strtoupper($httpMethod),
+                $options
+            );
+        } elseif (isset($returnType['property']) && $nullableReturnType) {
             $code[] = sprintf(
                 '        $result = $this->request(\'%s\', $url, %s, $responseTypes);',
                 strtoupper($httpMethod),
@@ -493,7 +500,10 @@ class ClientGenerator
         $code[] = '        $responseTypes = [';
         foreach ($responses as $httpStatus => $response) {
             $type = null;
-            if (in_array($httpStatus, ['200', '202', '207'])) {
+            if ($httpStatus == '204') {
+                // No content
+                $type = '\'null\'';
+            } elseif (in_array($httpStatus, ['200', '201', '202', '207'])) {
                 $response = current($response['content'] ?? []);
 
                 if (! isset($response['schema'])) {
@@ -516,7 +526,11 @@ class ClientGenerator
 
     protected function getReturnType(array $responses): array
     {
-        $response = $responses['200'] ?? $responses['202'] ?? $responses['207'] ?? null;
+        if (isset($responses['204']) && ! isset($responses['200'], $responses['201'], $responses['202'], $responses['207'])) {
+            return ['doc' => 'void', 'php' => 'void'];
+        }
+
+        $response = $responses['200'] ?? $responses['201'] ?? $responses['202'] ?? $responses['207'] ?? null;
         if ($response === null) {
             throw new Exception('Could not fit responseType: ' . print_r($responses, true));
         }

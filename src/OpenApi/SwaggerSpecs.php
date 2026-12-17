@@ -35,6 +35,14 @@ class SwaggerSpecs
         return $this->specs;
     }
 
+    /**
+     * Replaces the offer operations by the operations of the Offers API v11 specs.
+     */
+    public function mergeOffersV11(SwaggerSpecs $offersV11Specs): SwaggerSpecs
+    {
+        return new SwaggerSpecs(OffersV11Specs::merge($this->specs, $offersV11Specs->getSpecs()));
+    }
+
     public function merge(SwaggerSpecs $specs): SwaggerSpecs
     {
         $resultSpecs = $this->specs;

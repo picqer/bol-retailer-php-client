@@ -1,0 +1,9 @@
+HTTP/1.1 200 OK
+Server: nginx
+Date: Thu, 17 Dec 2026 08:00:00 GMT
+X-RateLimit-Limit: 10
+X-RateLimit-Remaining: 9
+X-RateLimit-Reset: 1
+Content-Type: application/vnd.retailer.v11+json;charset=UTF-8
+
+{ "offerId": "6ff736b5-cdd0-4150-8c67-78269ee986f5", "countries": [ { "countryCode": "NL", "reasons": [ { "category": "CONTENT", "code": "1000-1", "description": "Missing attributes", "missingAttributes": [ { "name": "Colour" } ] } ] } ] }

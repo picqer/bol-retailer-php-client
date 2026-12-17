@@ -1,6 +1,14 @@
 # Bol.com Retailer API client for PHP
 This is an open source PHP client for the [Bol.com Retailer API](https://api.bol.com/retailer/public/Retailer-API/v10/releasenotes.html) version 10.
 
+The offer endpoints (`getOffers`, `getOffer`, `createOffer`, `updateOffer`, `deleteOffer` and `getNotForSaleReasons`) use
+[Offers API version 11](https://api.bol.com/retailer/public/Retailer-API/v11/releasenotes.html), because version 10 of
+the offers API is discontinued on 1 February 2027. All other endpoints still use version 10. Note that the v11 offer
+methods differ from the v10 ones: creating, updating and deleting an offer is no longer asynchronous (there is no
+process status), price and stock are updated with `updateOffer`, and `putOffer`, `postOffer`, `updateOfferPrice` and
+`updateOfferStock` have been removed. The v10 offer export and unpublished offer report are not part of v11 and are
+unchanged.
+
 This is a fork of [picqer/bol-retailer-php-client](https://github.com/picqer/bol-retailer-php-client) that stays compatible with PHP 7.2 and up. Differences with upstream:
 
 - No native PHP enums. Parameters and model fields that are enums in upstream are plain strings here (for example `$client->getOrders(1, 'FBR', 'OPEN')`).

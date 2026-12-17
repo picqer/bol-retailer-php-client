@@ -449,9 +449,7 @@ class BaseClient
 
         // pass through query parameters without null values
         if (isset($options['query'])) {
-            $httpOptions['query'] = array_filter($options['query'], function ($value) {
-                return $value !== null;
-            });
+            $httpOptions['query'] = $this->buildQuery($options['query']);
         }
 
         // pass through multipart parameters without null values
@@ -469,6 +467,39 @@ class BaseClient
         }
 
         return $this->rawRequest($method, $url, $httpOptions);
+    }
+
+    /**
+     * Builds the query string from the supplied parameters: values that are null are skipped, booleans are written as
+     * 'true' or 'false' and arrays are passed as a repeated parameter (e.g. `eans=1&eans=2`).
+     *
+     * @param array $parameters
+     * @return string|array The query string, or the parameters when there are no arrays.
+     */
+    private function buildQuery(array $parameters)
+    {
+        $parameters = array_filter($parameters, function ($value) {
+            return $value !== null;
+        });
+
+        $hasArrayValue = count(array_filter($parameters, 'is_array')) > 0;
+        if (!$hasArrayValue) {
+            return array_map(function ($value) {
+                return is_bool($value) ? ($value ? 'true' : 'false') : $value;
+            }, $parameters);
+        }
+
+        $pairs = [];
+        foreach ($parameters as $name => $value) {
+            foreach ((array)$value as $item) {
+                if (is_bool($item)) {
+                    $item = $item ? 'true' : 'false';
+                }
+                $pairs[] = rawurlencode($name) . '=' . rawurlencode((string)$item);
+            }
+        }
+
+        return implode('&', $pairs);
     }
 
     /**

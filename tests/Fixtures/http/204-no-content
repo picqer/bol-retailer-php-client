@@ -1,0 +1,7 @@
+HTTP/1.1 204 NO CONTENT
+Server: nginx
+Date: Thu, 17 Dec 2026 08:00:00 GMT
+X-RateLimit-Limit: 10
+X-RateLimit-Remaining: 9
+X-RateLimit-Reset: 1
+
