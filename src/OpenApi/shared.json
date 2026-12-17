@@ -2,7 +2,7 @@
     "openapi": "3.0.1",
     "info": {
         "title": "v10 - Shared API",
-        "description": "The bol.com API shared logic.\n\n# Authentication\nOur API requires authentication via OAuth2. The detailed steps to authenticate are explained [here](https://api.bol.com/retailer/public/Retailer-API/authentication.html) \n\n# Demo scenarios\nOur API specification includes examples of the responses you can expect. For more information as well as more examples, we refer you to the following resources:  \n- [Demo environment](https://api.bol.com/retailer/public/Retailer-API/demo/demo.html)\n- [Demo scenarios](https://api.bol.com/retailer/public/Retailer-API/demo/v10-index.html)\n",
+        "description": "The bol.com API shared logic.\n\n# Authentication\nOur API requires authentication via OAuth2. The detailed steps to authenticate are explained [here](https://api.bol.com/retailer/public/Retailer-API/authentication.html)\n\n# Demo scenarios\nOur API specification includes examples of the responses you can expect. For more information as well as more examples, we refer you to the following resources:\n- [Demo environment](https://api.bol.com/retailer/public/Retailer-API/demo/demo.html)\n- [Demo scenarios](https://api.bol.com/retailer/public/Retailer-API/demo/v10-index.html)\n",
         "termsOfService": "https://api.bol.com/retailer/public/Retailer-API/legal/terms-of-service.html",
         "contact": {
             "name": "developers.bol.com",
@@ -53,7 +53,6 @@
                         "schema": {
                             "type": "string",
                             "enum": [
-                                "CONFIRM_SHIPMENT",
                                 "CREATE_SHIPMENT",
                                 "CANCEL_ORDER",
                                 "CHANGE_TRANSPORT",
@@ -75,17 +74,6 @@
                                 "CREATE_SHIPPING_LABEL",
                                 "CREATE_REPLENISHMENT",
                                 "UPDATE_REPLENISHMENT",
-                                "CREATE_CAMPAIGN",
-                                "UPDATE_CAMPAIGN",
-                                "CREATE_AD_GROUP",
-                                "UPDATE_AD_GROUP",
-                                "CREATE_TARGET_PRODUCT",
-                                "UPDATE_TARGET_PRODUCT",
-                                "CREATE_NEGATIVE_KEYWORD",
-                                "DELETE_NEGATIVE_KEYWORD",
-                                "CREATE_KEYWORD",
-                                "UPDATE_KEYWORD",
-                                "DELETE_KEYWORD",
                                 "REQUEST_PRODUCT_DESTINATIONS",
                                 "CREATE_SOV_SEARCH_TERM_REPORT",
                                 "CREATE_SOV_CATEGORY_REPORT",
@@ -93,7 +81,7 @@
                                 "CREATE_CAMPAIGN_PERFORMANCE_REPORT"
                             ]
                         },
-                        "example": "CONFIRM_SHIPMENT"
+                        "example": "CREATE_SHIPMENT"
                     },
                     {
                         "name": "page",
@@ -213,7 +201,8 @@
                         "required": true,
                         "schema": {
                             "type": "string"
-                        }
+                        },
+                        "example": "019bbcbc-1a21-77c9-9de6-0726d1379c91fff"
                     }
                 ],
                 "responses": {
@@ -408,7 +397,7 @@
                     "eventType": {
                         "type": "string",
                         "description": "Name of the requested action that is being processed.",
-                        "example": "CONFIRM_SHIPMENT"
+                        "example": "CREATE_SHIPMENT"
                     },
                     "description": {
                         "type": "string",

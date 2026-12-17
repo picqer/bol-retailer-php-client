@@ -1,5 +1,10 @@
 # Bol.com Retailer API client for PHP
-This is an open source PHP client for the [Bol.com Retailer API](https://api.bol.com/retailer/public/Retailer-API/v10/releasenotes.html) version 10.6.
+This is an open source PHP client for the [Bol.com Retailer API](https://api.bol.com/retailer/public/Retailer-API/v10/releasenotes.html) version 10.
+
+This is a fork of [picqer/bol-retailer-php-client](https://github.com/picqer/bol-retailer-php-client) that stays compatible with PHP 7.2 and up. Differences with upstream:
+
+- No native PHP enums. Parameters and model fields that are enums in upstream are plain strings here (for example `$client->getOrders(1, 'FBR', 'OPEN')`).
+- No PHP 8 only syntax (constructor promotion, union types, nullsafe operator, `match`, etc.).
 
 ## Installation
 This project can easily be installed through Composer:

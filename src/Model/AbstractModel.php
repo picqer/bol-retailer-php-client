@@ -53,8 +53,9 @@ abstract class AbstractModel
                     $this->$field = $data[$field];
                 } elseif ($definition['model']) {
                     $this->$field = $definition['model']::constructFromArray($data[$field]);
-                } elseif ($definition['enum']) {
-//                    $this->$field = $definition['enum']::from($data[$field]);
+                } else {
+                    // PHP 7 has no native enums, so enum values are stored as plain scalars
+                    $this->$field = $data[$field];
                 }
             }
         }

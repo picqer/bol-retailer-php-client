@@ -49,7 +49,7 @@ class Client extends BaseClient
      */
     public function getCommission(string $ean, float $unitPrice, ?string $condition = null): ?Model\Commission
     {
-        $url = "retailer/commission/${ean}";
+        $url = "retailer/commission/{$ean}";
         $options = [
             'query' => [
                 'unit-price' => $unitPrice,
@@ -103,9 +103,10 @@ class Client extends BaseClient
      */
     public function getCatalogProduct(string $ean, ?string $AcceptLanguage = null): ?Model\CatalogProduct
     {
-        $url = "retailer/content/catalog-products/${ean}";
+        $url = "retailer/content/catalog-products/{$ean}";
         $options = [
             'produces' => 'application/vnd.retailer.v10+json',
+            'language' => $AcceptLanguage,
         ];
         $responseTypes = [
             '200' => Model\CatalogProduct::class,
@@ -177,7 +178,7 @@ class Client extends BaseClient
      */
     public function getUploadReport(string $uploadId): ?Model\UploadReportResponse
     {
-        $url = "retailer/content/upload-report/${uploadId}";
+        $url = "retailer/content/upload-report/{$uploadId}";
         $options = [
             'produces' => 'application/vnd.retailer.v10+json',
         ];
@@ -281,6 +282,7 @@ class Client extends BaseClient
                 'page' => $page,
             ],
             'produces' => 'application/vnd.retailer.v10+json',
+            'language' => $AcceptLanguage,
         ];
         $responseTypes = [
             '200' => Model\ProductRanks::class,
@@ -435,7 +437,7 @@ class Client extends BaseClient
      */
     public function getInvoice(string $invoiceId): string
     {
-        $url = "retailer/invoices/${invoiceId}";
+        $url = "retailer/invoices/{$invoiceId}";
         $options = [
             'produces' => 'application/vnd.retailer.v10+json',
         ];
@@ -461,7 +463,7 @@ class Client extends BaseClient
      */
     public function getInvoiceSpecification(string $invoiceId, ?int $page = null): ?string
     {
-        $url = "retailer/invoices/${invoiceId}/specification";
+        $url = "retailer/invoices/{$invoiceId}/specification";
         $options = [
             'query' => [
                 'page' => $page,
@@ -480,6 +482,7 @@ class Client extends BaseClient
      * Creates a new offer, and adds it to the catalog. After creation, status information can be retrieved to review if
      * the offer is valid and published to the shop.
      * @param Model\CreateOfferRequest $createOfferRequest
+     * @param string|null $XFulfilmentParty
      * @return Model\ProcessStatus
      * @throws Exception\ConnectException when an error occurred in the HTTP connection.
      * @throws Exception\ResponseException when an unexpected response was received.
@@ -487,7 +490,7 @@ class Client extends BaseClient
      * @throws Exception\RateLimitException when the throttling limit has been reached for the API user.
      * @throws Exception\Exception when something unexpected went wrong.
      */
-    public function postOffer(Model\CreateOfferRequest $createOfferRequest): Model\ProcessStatus
+    public function postOffer(Model\CreateOfferRequest $createOfferRequest, ?string $XFulfilmentParty = null): Model\ProcessStatus
     {
         $url = "retailer/offers";
         $options = [
@@ -539,7 +542,7 @@ class Client extends BaseClient
      */
     public function getOfferExport(string $reportId): ?string
     {
-        $url = "retailer/offers/export/${reportId}";
+        $url = "retailer/offers/export/{$reportId}";
         $options = [
             'produces' => 'application/vnd.retailer.v10+csv',
         ];
@@ -588,7 +591,7 @@ class Client extends BaseClient
      */
     public function getUnpublishedOfferReport(string $reportId): ?string
     {
-        $url = "retailer/offers/unpublished/${reportId}";
+        $url = "retailer/offers/unpublished/{$reportId}";
         $options = [
             'produces' => 'application/vnd.retailer.v10+csv',
         ];
@@ -612,7 +615,7 @@ class Client extends BaseClient
      */
     public function getOffer(string $offerId): ?Model\RetailerOffer
     {
-        $url = "retailer/offers/${offerId}";
+        $url = "retailer/offers/{$offerId}";
         $options = [
             'produces' => 'application/vnd.retailer.v10+json',
         ];
@@ -637,7 +640,7 @@ class Client extends BaseClient
      */
     public function putOffer(string $offerId, Model\UpdateOfferRequest $updateOfferRequest): Model\ProcessStatus
     {
-        $url = "retailer/offers/${offerId}";
+        $url = "retailer/offers/{$offerId}";
         $options = [
             'body' => $updateOfferRequest,
             'produces' => 'application/vnd.retailer.v10+json',
@@ -662,7 +665,7 @@ class Client extends BaseClient
      */
     public function deleteOffer(string $offerId): Model\ProcessStatus
     {
-        $url = "retailer/offers/${offerId}";
+        $url = "retailer/offers/{$offerId}";
         $options = [
             'produces' => 'application/vnd.retailer.v10+json',
         ];
@@ -686,7 +689,7 @@ class Client extends BaseClient
      */
     public function updateOfferPrice(string $offerId, Model\Pricing $pricing): Model\ProcessStatus
     {
-        $url = "retailer/offers/${offerId}/price";
+        $url = "retailer/offers/{$offerId}/price";
         $options = [
             'body' => Model\UpdateOfferPriceRequest::constructFromArray(['pricing' => $pricing]),
             'produces' => 'application/vnd.retailer.v10+json',
@@ -703,6 +706,7 @@ class Client extends BaseClient
      * Update stock for offer by id.
      * @param string $offerId Unique identifier for an offer.
      * @param Model\UpdateOfferStockRequest $updateOfferStockRequest
+     * @param string|null $XFulfilmentParty
      * @return Model\ProcessStatus
      * @throws Exception\ConnectException when an error occurred in the HTTP connection.
      * @throws Exception\ResponseException when an unexpected response was received.
@@ -710,9 +714,9 @@ class Client extends BaseClient
      * @throws Exception\RateLimitException when the throttling limit has been reached for the API user.
      * @throws Exception\Exception when something unexpected went wrong.
      */
-    public function updateOfferStock(string $offerId, Model\UpdateOfferStockRequest $updateOfferStockRequest): Model\ProcessStatus
+    public function updateOfferStock(string $offerId, Model\UpdateOfferStockRequest $updateOfferStockRequest, ?string $XFulfilmentParty = null): Model\ProcessStatus
     {
-        $url = "retailer/offers/${offerId}/stock";
+        $url = "retailer/offers/{$offerId}/stock";
         $options = [
             'body' => $updateOfferStockRequest,
             'produces' => 'application/vnd.retailer.v10+json',
@@ -734,10 +738,14 @@ class Client extends BaseClient
      * which include every order regardless of its current status; open orders, which show only the active orders
      * excluding those that have been shipped or cancelled; and shipped orders, which display only the orders that have
      * been shipped.
-     * @param int|null $changeIntervalMinute To filter on the period in minutes during which the latest change was
-     * performed on an order item.
+     * @param int|null $changeIntervalMinute Indicate the period in minutes, to filter order items based on their most
+     * recent change. If this parameter value is included when polling the API, ensure your polling frequency is at
+     * least one minute shorter than the specified interval.For example, if change-interval-minute is set to 2 minutes,
+     * poll the API every 1 minute or less.
      * @param string|null $latestChangeDate To filter on the date on which the latest change was performed on an order
      * item. Up to 3 months of history is supported.
+     * @param bool|null $vvbOnly Filters results to include only orders fulfilled through VVB. If set to true, the API
+     * will return only VVB orders.
      * @return Model\ReducedOrder[]
      * @throws Exception\ConnectException when an error occurred in the HTTP connection.
      * @throws Exception\ResponseException when an unexpected response was received.
@@ -745,7 +753,7 @@ class Client extends BaseClient
      * @throws Exception\RateLimitException when the throttling limit has been reached for the API user.
      * @throws Exception\Exception when something unexpected went wrong.
      */
-    public function getOrders(?int $page = 1, ?string $fulfilmentMethod = 'FBR', ?string $status = 'OPEN', ?int $changeIntervalMinute = null, ?string $latestChangeDate = null): array
+    public function getOrders(?int $page = 1, ?string $fulfilmentMethod = null, ?string $status = null, ?int $changeIntervalMinute = null, ?string $latestChangeDate = null, ?bool $vvbOnly = null): array
     {
         $url = "retailer/orders";
         $options = [
@@ -755,6 +763,7 @@ class Client extends BaseClient
                 'status' => $status,
                 'change-interval-minute' => $changeIntervalMinute,
                 'latest-change-date' => $latestChangeDate,
+                'vvb-only' => $vvbOnly,
             ],
             'produces' => 'application/vnd.retailer.v10+json',
         ];
@@ -793,7 +802,7 @@ class Client extends BaseClient
 
     /**
      * Gets an order by order id. The order can be partially shipped or cancelled, and the message contains the quantity
-     * shipped or cancelled items. The unitPrice takes account of volume discounts.
+     * shipped or cancelled items.
      * @param string $orderId The id of the order to get.
      * @return Model\Order|null
      * @throws Exception\ConnectException when an error occurred in the HTTP connection.
@@ -804,7 +813,7 @@ class Client extends BaseClient
      */
     public function getOrder(string $orderId): ?Model\Order
     {
-        $url = "retailer/orders/${orderId}";
+        $url = "retailer/orders/{$orderId}";
         $options = [
             'produces' => 'application/vnd.retailer.v10+json',
         ];
@@ -826,11 +835,12 @@ class Client extends BaseClient
      * @throws Exception\RateLimitException when the throttling limit has been reached for the API user.
      * @throws Exception\Exception when something unexpected went wrong.
      */
-    public function getProductCategories(?string $AcceptLanguage = 'nl'): array
+    public function getProductCategories(?string $AcceptLanguage = null): array
     {
         $url = "retailer/products/categories";
         $options = [
             'produces' => 'application/vnd.retailer.v10+json',
+            'language' => $AcceptLanguage,
         ];
         $responseTypes = [
             '200' => Model\ProductCategoriesResponse::class,
@@ -857,6 +867,7 @@ class Client extends BaseClient
             'body' => $productListRequest,
             'produces' => 'application/vnd.retailer.v10+json',
             'consumes' => 'application/json',
+            'language' => $AcceptLanguage,
         ];
         $responseTypes = [
             '200' => Model\ProductListResponse::class,
@@ -889,6 +900,7 @@ class Client extends BaseClient
                 'category-id' => $categoryId,
             ],
             'produces' => 'application/vnd.retailer.v10+json',
+            'language' => $AcceptLanguage,
         ];
         $responseTypes = [
             '200' => Model\ProductListFiltersResponse::class,
@@ -911,7 +923,7 @@ class Client extends BaseClient
      */
     public function getProductAssets(string $ean, ?string $usage = null): array
     {
-        $url = "retailer/products/${ean}/assets";
+        $url = "retailer/products/{$ean}/assets";
         $options = [
             'query' => [
                 'usage' => $usage,
@@ -934,7 +946,9 @@ class Client extends BaseClient
      * @param string|null $countryCode Countries in which this offer is currently on sale in the webshop, in ISO-3166-1
      * format.
      * @param bool|null $bestOfferOnly Indicator to request the best offer within the country for the requested EAN.
-     * @param string|null $condition The condition of the offered product.
+     * @param string|null $condition The condition of the offered product (default='NEW').
+     * @param bool|null $includeRefurbishedConditions Flag to include new refurbished values 'REFURBISHED_A',
+     * 'REFURBISHED_B' and 'REFURBISHED_C' for condition field in the response.
      * @return Model\Offer[]
      * @throws Exception\ConnectException when an error occurred in the HTTP connection.
      * @throws Exception\ResponseException when an unexpected response was received.
@@ -942,15 +956,16 @@ class Client extends BaseClient
      * @throws Exception\RateLimitException when the throttling limit has been reached for the API user.
      * @throws Exception\Exception when something unexpected went wrong.
      */
-    public function getCompetingOffers(string $ean, ?int $page = 1, ?string $countryCode = null, ?bool $bestOfferOnly = false, ?string $condition = null): array
+    public function getCompetingOffers(string $ean, ?int $page = 1, ?string $countryCode = null, ?bool $bestOfferOnly = false, ?string $condition = null, ?bool $includeRefurbishedConditions = false): array
     {
-        $url = "retailer/products/${ean}/offers";
+        $url = "retailer/products/{$ean}/offers";
         $options = [
             'query' => [
                 'page' => $page,
                 'country-code' => $countryCode,
                 'best-offer-only' => $bestOfferOnly,
                 'condition' => $condition,
+                'include-refurbished-conditions' => $includeRefurbishedConditions,
             ],
             'produces' => 'application/vnd.retailer.v10+json',
         ];
@@ -977,12 +992,13 @@ class Client extends BaseClient
      */
     public function getProductPlacement(string $ean, ?string $countryCode = null, ?string $AcceptLanguage = null): ?Model\ProductPlacementResponse
     {
-        $url = "retailer/products/${ean}/placement";
+        $url = "retailer/products/{$ean}/placement";
         $options = [
             'query' => [
                 'country-code' => $countryCode,
             ],
             'produces' => 'application/vnd.retailer.v10+json',
+            'language' => $AcceptLanguage,
         ];
         $responseTypes = [
             '200' => Model\ProductPlacementResponse::class,
@@ -1004,7 +1020,7 @@ class Client extends BaseClient
      */
     public function getPriceStarBoundaries(string $ean): ?Model\PriceStarBoundaries
     {
-        $url = "retailer/products/${ean}/price-star-boundaries";
+        $url = "retailer/products/{$ean}/price-star-boundaries";
         $options = [
             'produces' => 'application/vnd.retailer.v10+json',
         ];
@@ -1028,7 +1044,7 @@ class Client extends BaseClient
      */
     public function getProductIds(string $ean): ?Model\ProductIdsResponse
     {
-        $url = "retailer/products/${ean}/product-ids";
+        $url = "retailer/products/{$ean}/product-ids";
         $options = [
             'produces' => 'application/vnd.retailer.v10+json',
         ];
@@ -1052,7 +1068,7 @@ class Client extends BaseClient
      */
     public function getProductRatings(string $ean): array
     {
-        $url = "retailer/products/${ean}/ratings";
+        $url = "retailer/products/{$ean}/ratings";
         $options = [
             'produces' => 'application/vnd.retailer.v10+json',
         ];
@@ -1105,7 +1121,7 @@ class Client extends BaseClient
      */
     public function getPromotion(string $promotionId): ?Model\Promotion
     {
-        $url = "retailer/promotions/${promotionId}";
+        $url = "retailer/promotions/{$promotionId}";
         $options = [
             'produces' => 'application/vnd.retailer.v10+json',
         ];
@@ -1130,7 +1146,7 @@ class Client extends BaseClient
      */
     public function getProducts(string $promotionId, ?int $page = 1): array
     {
-        $url = "retailer/promotions/${promotionId}/products";
+        $url = "retailer/promotions/{$promotionId}/products";
         $options = [
             'query' => [
                 'page' => $page,
@@ -1289,7 +1305,7 @@ class Client extends BaseClient
      */
     public function getProductDestinations(string $productDestinationsId): array
     {
-        $url = "retailer/replenishments/product-destinations/${productDestinationsId}";
+        $url = "retailer/replenishments/product-destinations/{$productDestinationsId}";
         $options = [
             'produces' => 'application/vnd.retailer.v10+json',
         ];
@@ -1340,7 +1356,7 @@ class Client extends BaseClient
      */
     public function getReplenishment(string $replenishmentId): ?Model\ReplenishmentResponse
     {
-        $url = "retailer/replenishments/${replenishmentId}";
+        $url = "retailer/replenishments/{$replenishmentId}";
         $options = [
             'produces' => 'application/vnd.retailer.v10+json',
         ];
@@ -1365,7 +1381,7 @@ class Client extends BaseClient
      */
     public function putReplenishment(string $replenishmentId, Model\UpdateReplenishmentRequest $updateReplenishmentRequest): Model\ProcessStatus
     {
-        $url = "retailer/replenishments/${replenishmentId}";
+        $url = "retailer/replenishments/{$replenishmentId}";
         $options = [
             'body' => $updateReplenishmentRequest,
             'produces' => 'application/vnd.retailer.v10+json',
@@ -1391,7 +1407,7 @@ class Client extends BaseClient
      */
     public function getLoadCarrierLabels(string $replenishmentId, ?string $labelType = null): ?string
     {
-        $url = "retailer/replenishments/${replenishmentId}/load-carrier-labels";
+        $url = "retailer/replenishments/{$replenishmentId}/load-carrier-labels";
         $options = [
             'query' => [
                 'label-type' => $labelType,
@@ -1418,7 +1434,7 @@ class Client extends BaseClient
      */
     public function getPickList(string $replenishmentId): ?string
     {
-        $url = "retailer/replenishments/${replenishmentId}/pick-list";
+        $url = "retailer/replenishments/{$replenishmentId}/pick-list";
         $options = [
             'produces' => 'application/vnd.retailer.v10+pdf',
         ];
@@ -1432,7 +1448,8 @@ class Client extends BaseClient
 
     /**
      * Gets retailer information of a single retailer.
-     * @param string $retailerId The Id of the retailer which information belongs to.
+     * @param string $retailerId The Id of the retailer which information belongs to. Use 'current' to retrieve
+     * information about your own retailer account.
      * @return Model\RetailerInformationResponse|null
      * @throws Exception\ConnectException when an error occurred in the HTTP connection.
      * @throws Exception\ResponseException when an unexpected response was received.
@@ -1442,7 +1459,7 @@ class Client extends BaseClient
      */
     public function getRetailerInformation(string $retailerId): ?Model\RetailerInformationResponse
     {
-        $url = "retailer/retailers/${retailerId}";
+        $url = "retailer/retailers/{$retailerId}";
         $options = [
             'produces' => 'application/vnd.retailer.v10+json',
         ];
@@ -1524,7 +1541,7 @@ class Client extends BaseClient
      */
     public function getReturn(string $returnId): ?Model\ReturnObject
     {
-        $url = "retailer/returns/${returnId}";
+        $url = "retailer/returns/{$returnId}";
         $options = [
             'produces' => 'application/vnd.retailer.v10+json',
         ];
@@ -1550,7 +1567,7 @@ class Client extends BaseClient
      */
     public function handleReturn(int $rmaId, Model\ReturnRequest $returnRequest): Model\ProcessStatus
     {
-        $url = "retailer/returns/${rmaId}";
+        $url = "retailer/returns/{$rmaId}";
         $options = [
             'body' => $returnRequest,
             'produces' => 'application/vnd.retailer.v10+json',
@@ -1670,7 +1687,7 @@ class Client extends BaseClient
      */
     public function uploadInvoice(string $shipmentId, string $invoice): ?Model\ProcessStatus
     {
-        $url = "retailer/shipments/invoices/${shipmentId}";
+        $url = "retailer/shipments/invoices/{$shipmentId}";
         $options = [
             'multipart' => [
                 [
@@ -1679,7 +1696,7 @@ class Client extends BaseClient
                 ],
             ],
             'produces' => 'application/vnd.retailer.v10+json',
-            'consumes' => 'application/json',
+            'consumes' => 'multipart/form-data',
         ];
         $responseTypes = [
             '202' => Model\ProcessStatus::class,
@@ -1701,7 +1718,7 @@ class Client extends BaseClient
      */
     public function getShipment(string $shipmentId): ?Model\Shipment
     {
-        $url = "retailer/shipments/${shipmentId}";
+        $url = "retailer/shipments/{$shipmentId}";
         $options = [
             'produces' => 'application/vnd.retailer.v10+json',
         ];
@@ -1780,7 +1797,7 @@ class Client extends BaseClient
      */
     public function getShippingLabel(string $shippingLabelId): ?string
     {
-        $url = "retailer/shipping-labels/${shippingLabelId}";
+        $url = "retailer/shipping-labels/{$shippingLabelId}";
         $options = [
             'produces' => 'application/vnd.retailer.v10+pdf',
         ];
@@ -1877,7 +1894,7 @@ class Client extends BaseClient
      */
     public function postTestPushNotification(string $subscriptionId): Model\ProcessStatus
     {
-        $url = "retailer/subscriptions/test/${subscriptionId}";
+        $url = "retailer/subscriptions/test/{$subscriptionId}";
         $options = [
             'produces' => 'application/vnd.retailer.v10+json',
         ];
@@ -1902,7 +1919,7 @@ class Client extends BaseClient
      */
     public function getPushNotificationSubscription(string $subscriptionId): ?Model\SubscriptionResponse
     {
-        $url = "retailer/subscriptions/${subscriptionId}";
+        $url = "retailer/subscriptions/{$subscriptionId}";
         $options = [
             'produces' => 'application/vnd.retailer.v10+json',
         ];
@@ -1929,7 +1946,7 @@ class Client extends BaseClient
      */
     public function putPushNotificationSubscription(string $subscriptionId, Model\SubscriptionRequest $subscriptionRequest): Model\ProcessStatus
     {
-        $url = "retailer/subscriptions/${subscriptionId}";
+        $url = "retailer/subscriptions/{$subscriptionId}";
         $options = [
             'body' => $subscriptionRequest,
             'produces' => 'application/vnd.retailer.v10+json',
@@ -1955,7 +1972,7 @@ class Client extends BaseClient
      */
     public function deletePushNotificationSubscription(string $subscriptionId): Model\ProcessStatus
     {
-        $url = "retailer/subscriptions/${subscriptionId}";
+        $url = "retailer/subscriptions/{$subscriptionId}";
         $options = [
             'produces' => 'application/vnd.retailer.v10+json',
         ];
@@ -1980,7 +1997,7 @@ class Client extends BaseClient
      */
     public function addTransportInformationByTransportId(string $transportId, Model\ChangeTransportRequest $changeTransportRequest): Model\ProcessStatus
     {
-        $url = "retailer/transports/${transportId}";
+        $url = "retailer/transports/{$transportId}";
         $options = [
             'body' => $changeTransportRequest,
             'produces' => 'application/vnd.retailer.v10+json',
@@ -2075,7 +2092,7 @@ class Client extends BaseClient
      */
     public function getProcessStatus(string $processStatusId): ?Model\ProcessStatus
     {
-        $url = "shared/process-status/${processStatusId}";
+        $url = "shared/process-status/{$processStatusId}";
         $options = [
             'produces' => 'application/vnd.retailer.v10+json',
         ];

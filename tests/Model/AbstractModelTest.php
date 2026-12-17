@@ -338,4 +338,33 @@ class AbstractModelTest extends TestCase
 
         $this->assertEquals(['relations' => [['foo' => 'bar1'], ['foo'=> 'bar2']]], $stub->toArray());
     }
+
+    public function testEnumDefinedFieldIsSetAsScalarFromArray()
+    {
+        $stub = new class () extends AbstractModel {
+            public $status;
+
+            public function getModelDefinition(): array
+            {
+                return [
+                    'status' => [ 'model' => null, 'enum' => 'Some\\Enum\\ClassName', 'array' => false ]
+                ];
+            }
+        };
+
+        $stub->fromArray(['status' => 'OPEN']);
+
+        $this->assertEquals('OPEN', $stub->status);
+        $this->assertEquals(['status' => 'OPEN'], $stub->toArray());
+    }
+
+    public function testGeneratedModelWithEnumFieldIsFilledFromArray()
+    {
+        $event = \Picqer\BolRetailerV10\Model\TransportEvent::constructFromArray([
+            'eventCode' => 'PRE_ANNOUNCED',
+            'eventDateTime' => '2024-01-01T10:00:00+01:00',
+        ]);
+
+        $this->assertEquals('PRE_ANNOUNCED', $event->eventCode);
+    }
 }

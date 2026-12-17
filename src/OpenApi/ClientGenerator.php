@@ -126,10 +126,16 @@ class ClientGenerator
         $this->addFormData($arguments, $code);
 
         $responseContent = $methodDefinition['responses']['200']['content'] ?? $methodDefinition['responses']['202']['content'] ?? $methodDefinition['responses']['400']['content'] ?? null;
-        $code[] = sprintf('            \'produces\' => \'%s\',', array_key_first($responseContent));
+        $code[] = sprintf('            \'produces\' => \'%s\',', array_keys($responseContent)[0]);
 
         if ($methodDefinition['requestBody']['content'] ?? false) {
-            $code[] = sprintf('            \'consumes\' => \'%s\',', array_key_first($methodDefinition['requestBody']['content']));
+            $code[] = sprintf('            \'consumes\' => \'%s\',', array_keys($methodDefinition['requestBody']['content'])[0]);
+        }
+
+        $acceptLanguage = $this->findMethodDefinitionParameter($methodDefinition, 'Accept-Language');
+
+        if ($acceptLanguage !== null) {
+            $code[] = sprintf('            \'language\' => %s,', '$AcceptLanguage');
         }
 
         $code[] = '        ];';
@@ -247,7 +253,7 @@ class ClientGenerator
 
             $url = str_replace(
                 '{' . $argument['paramName'] . '}',
-                '${' . $argument['name'] . '}',
+                '{$' . $argument['name'] . '}',
                 $url
             );
         }
