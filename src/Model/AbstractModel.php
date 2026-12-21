@@ -63,9 +63,11 @@ abstract class AbstractModel
     /**
      * Returns an associative array with values of this model and related models.
      * @param bool $omitNullValues Whether to omit fields that have the value null.
+     * @param bool $omitEmptyArrays Whether to omit array fields that are empty. Array fields are an empty array by
+     * default, so a field that was not set is not sent in a request body (in a PATCH it would clear the field).
      * @return array Associative array with values of this model and related models
      */
-    public function toArray($omitNullValues = true): array
+    public function toArray($omitNullValues = true, $omitEmptyArrays = false): array
     {
         $data = [];
 
@@ -74,14 +76,18 @@ abstract class AbstractModel
                 continue;
             }
 
+            if ($omitEmptyArrays && $definition['array'] && $this->$field === []) {
+                continue;
+            }
+
             if ($definition['model'] == null) {
                 $data[$field] = $this->$field;
             } elseif ($definition['array']) {
-                $data[$field] = array_map(function ($model) use ($omitNullValues) {
-                    return $model->toArray($omitNullValues);
+                $data[$field] = array_map(function ($model) use ($omitNullValues, $omitEmptyArrays) {
+                    return $model->toArray($omitNullValues, $omitEmptyArrays);
                 }, array_values($this->$field));
             } else {
-                $data[$field] = $this->$field->toArray($omitNullValues);
+                $data[$field] = $this->$field->toArray($omitNullValues, $omitEmptyArrays);
             }
         }
 

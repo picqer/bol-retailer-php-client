@@ -1,0 +1,9 @@
+HTTP/1.1 201 Created
+Content-Type: application/vnd.retailer.v11+json;charset=UTF-8
+X-RateLimit-Limit: 50
+X-RateLimit-Remaining: 49
+X-RateLimit-Reset: 1
+
+{
+  "offerId": "6ff736b5-cdd0-4150-8c67-78269ee986f5"
+}

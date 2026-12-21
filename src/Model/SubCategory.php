@@ -19,6 +19,7 @@ class SubCategory extends AbstractModel
         return [
             'id' => [ 'model' => null, 'enum' => null, 'array' => false ],
             'name' => [ 'model' => null, 'enum' => null, 'array' => false ],
+            'subcategories' => [ 'model' => SubCategory::class, 'enum' => null, 'array' => true ],
         ];
     }
 
@@ -31,4 +32,9 @@ class SubCategory extends AbstractModel
      * @var string The name of the subcategory which the product belongs to.
      */
     public $name;
+
+    /**
+     * @var SubCategory[] The subcategories which the product belongs to.
+     */
+    public $subcategories = [];
 }

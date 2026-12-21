@@ -1,0 +1,87 @@
+HTTP/1.1 200 OK
+Content-Type: application/vnd.retailer.v11+json;charset=UTF-8
+X-RateLimit-Limit: 25
+X-RateLimit-Remaining: 24
+X-RateLimit-Reset: 1
+
+{
+  "offers": [
+    {
+      "offerId": "6ff736b5-cdd0-4150-8c67-78269ee986f5",
+      "ean": "0000007740404",
+      "lastModifiedDateTime": "2026-12-01T10:15:30+01:00",
+      "reference": "AX1234",
+      "onHoldByRetailer": false,
+      "stock": {
+        "amount": 6,
+        "correctedStock": 5,
+        "managedByRetailer": false
+      },
+      "countryAvailabilities": [
+        {
+          "countryCode": "NL",
+          "forSale": true
+        },
+        {
+          "countryCode": "BE",
+          "forSale": false
+        }
+      ],
+      "condition": {
+        "category": "NEW"
+      },
+      "product": {
+        "bolProductId": "9200000045327288"
+      },
+      "pricing": {
+        "bundlePrices": [
+          {
+            "quantity": 1,
+            "unitPrice": 9.99
+          }
+        ]
+      },
+      "fulfilment": {
+        "method": "FBR",
+        "schedule": "MY_DELIVERY_PROMISE",
+        "deliveryPromise": {
+          "minimumDaysToCustomer": 1,
+          "maximumDaysToCustomer": 2,
+          "ultimateOrderTime": "16:00"
+        }
+      }
+    },
+    {
+      "offerId": "0c6573a2-a80c-48b7-a03e-d5939f1173fa",
+      "ean": "8712345678904",
+      "lastModifiedDateTime": "2026-12-02T08:00:00+01:00",
+      "onHoldByRetailer": true,
+      "unknownProductTitle": "Unknown product",
+      "stock": {
+        "amount": 0,
+        "correctedStock": 0,
+        "managedByRetailer": false
+      },
+      "condition": {
+        "category": "SECONDHAND",
+        "state": "AS_NEW",
+        "comment": "Slightly used"
+      },
+      "pricing": {
+        "bundlePrices": [
+          {
+            "quantity": 1,
+            "unitPrice": 15
+          }
+        ]
+      },
+      "fulfilment": {
+        "method": "FBB"
+      }
+    }
+  ],
+  "page": {
+    "pageSize": 25,
+    "nextCursor": "eyJpZCI6MTA1fQ=="
+  }
+}

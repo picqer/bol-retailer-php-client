@@ -209,6 +209,25 @@ class AbstractModelTest extends TestCase
         $this->assertEquals(['foo' => null], $stub->toArray(false));
     }
 
+    public function testEmptyArrayFieldIsOmittedFromArrayOnlyWhenAsked()
+    {
+        $stub = new class () extends AbstractModel {
+            public $foo = [];
+            public $bar = ['baz'];
+
+            public function getModelDefinition(): array
+            {
+                return [
+                    'foo' => [ 'model' => null, 'enum' => null, 'array' => true ],
+                    'bar' => [ 'model' => null, 'enum' => null, 'array' => true ],
+                ];
+            }
+        };
+
+        $this->assertEquals(['foo' => [], 'bar' => ['baz']], $stub->toArray());
+        $this->assertEquals(['bar' => ['baz']], $stub->toArray(true, true));
+    }
+
     public function testModelFieldIsPresentInArray()
     {
         $relationStub = new class () extends AbstractModel {

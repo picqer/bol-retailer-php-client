@@ -17,12 +17,12 @@ class Pricing extends AbstractModel
     public function getModelDefinition(): array
     {
         return [
-            'bundlePrices' => [ 'model' => BundlePrice::class, 'enum' => null, 'array' => true ],
+            'bundlePrices' => [ 'model' => PricingBundlePrice::class, 'enum' => null, 'array' => true ],
         ];
     }
 
     /**
-     * @var BundlePrice[] A set of prices (containing a quantity and selling price) that apply to this offer.
+     * @var PricingBundlePrice[] A set of prices (containing a quantity and selling price) that apply to this offer.
      */
     public $bundlePrices = [];
 }

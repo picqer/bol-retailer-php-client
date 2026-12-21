@@ -91,106 +91,6 @@ class Client extends BaseClient
     }
 
     /**
-     * Gets the details of a catalog product by means of its EAN.
-     * @param string $ean The EAN number associated with this product.
-     * @param string|null $AcceptLanguage The language in which the catalog product details will be retrieved.
-     * @return Model\CatalogProduct|null
-     * @throws Exception\ConnectException when an error occurred in the HTTP connection.
-     * @throws Exception\ResponseException when an unexpected response was received.
-     * @throws Exception\UnauthorizedException when the request was unauthorized.
-     * @throws Exception\RateLimitException when the throttling limit has been reached for the API user.
-     * @throws Exception\Exception when something unexpected went wrong.
-     */
-    public function getCatalogProduct(string $ean, ?string $AcceptLanguage = null): ?Model\CatalogProduct
-    {
-        $url = "retailer/content/catalog-products/{$ean}";
-        $options = [
-            'produces' => 'application/vnd.retailer.v10+json',
-            'language' => $AcceptLanguage,
-        ];
-        $responseTypes = [
-            '200' => Model\CatalogProduct::class,
-            '404' => 'null',
-        ];
-
-        return $this->request('GET', $url, $options, $responseTypes);
-    }
-
-    /**
-     * Gets a selected number of recommendations for a product.
-     * @param Model\ChunkRecommendationsAttributes[] $productContents
-     * @return Model\ChunkRecommendationsPredictions[]
-     * @throws Exception\ConnectException when an error occurred in the HTTP connection.
-     * @throws Exception\ResponseException when an unexpected response was received.
-     * @throws Exception\UnauthorizedException when the request was unauthorized.
-     * @throws Exception\RateLimitException when the throttling limit has been reached for the API user.
-     * @throws Exception\Exception when something unexpected went wrong.
-     */
-    public function getChunkRecommendations(array $productContents): array
-    {
-        $url = "retailer/content/chunk-recommendations";
-        $options = [
-            'body' => Model\ChunkRecommendationsRequest::constructFromArray(['productContents' => $productContents]),
-            'produces' => 'application/vnd.retailer.v10+json',
-            'consumes' => 'application/vnd.retailer.v10+json',
-        ];
-        $responseTypes = [
-            '200' => Model\ChunkRecommendationsResponse::class,
-        ];
-
-        return $this->request('POST', $url, $options, $responseTypes)->recommendations;
-    }
-
-    /**
-     * Create content for an existing product.
-     * @param Model\CreateProductContentSingleRequest $createProductContentSingleRequest
-     * @return Model\ProcessStatus
-     * @throws Exception\ConnectException when an error occurred in the HTTP connection.
-     * @throws Exception\ResponseException when an unexpected response was received.
-     * @throws Exception\UnauthorizedException when the request was unauthorized.
-     * @throws Exception\RateLimitException when the throttling limit has been reached for the API user.
-     * @throws Exception\Exception when something unexpected went wrong.
-     */
-    public function postProductContent(Model\CreateProductContentSingleRequest $createProductContentSingleRequest): Model\ProcessStatus
-    {
-        $url = "retailer/content/products";
-        $options = [
-            'body' => $createProductContentSingleRequest,
-            'produces' => 'application/vnd.retailer.v10+json',
-            'consumes' => 'application/vnd.retailer.v10+json',
-        ];
-        $responseTypes = [
-            '202' => Model\ProcessStatus::class,
-        ];
-
-        return $this->request('POST', $url, $options, $responseTypes);
-    }
-
-    /**
-     * Gets the upload report of the product content submitted by upload id.
-     * @param string $uploadId The identifier of the upload report.
-     * @return Model\UploadReportResponse|null
-     * @throws Exception\ConnectException when an error occurred in the HTTP connection.
-     * @throws Exception\ResponseException when an unexpected response was received.
-     * @throws Exception\UnauthorizedException when the request was unauthorized.
-     * @throws Exception\RateLimitException when the throttling limit has been reached for the API user.
-     * @throws Exception\Exception when something unexpected went wrong.
-     */
-    public function getUploadReport(string $uploadId): ?Model\UploadReportResponse
-    {
-        $url = "retailer/content/upload-report/{$uploadId}";
-        $options = [
-            'produces' => 'application/vnd.retailer.v10+json',
-        ];
-        $responseTypes = [
-            '200' => Model\UploadReportResponse::class,
-            '404' => 'null',
-        ];
-
-        return $this->request('GET', $url, $options, $responseTypes);
-    }
-
-    /**
      * Get the product visits and the buy box percentage for an offer during a given period.
      * @param string $offerId Unique identifier for an offer.
      * @param Enum\GetOfferInsightsPeriod $period The time unit in which the offer insights are grouped.
@@ -358,8 +258,8 @@ class Client extends BaseClient
      * The inventory endpoint is a specific LVB/FBB endpoint. It provides a paginated list containing your fulfilment by
      * bol.com inventory. This endpoint does not provide information about your own stock.
      * @param int|null $page The requested page number with a page size of 50 items.
-     * @param array $quantity Filter inventory by providing a range of quantity (min-range)-(max-range). Note that if no
-     * state query is submitted in the same request, then the quantity will be filtered on regularStock by default.
+     * @param string[] $quantity Filter inventory by providing a range of quantity (min-range)-(max-range). Note that if
+     * no state query is submitted in the same request, then the quantity will be filtered on regularStock by default.
      * @param Enum\GetInventoryStock|null $stock Filter inventory by stock level.
      * @param Enum\GetInventoryState|null $state Filter inventory by stock type.
      * @param string|null $query Filter inventory by EAN or product title.
@@ -479,257 +379,6 @@ class Client extends BaseClient
     }
 
     /**
-     * Creates a new offer, and adds it to the catalog. After creation, status information can be retrieved to review if
-     * the offer is valid and published to the shop.
-     * @param Model\CreateOfferRequest $createOfferRequest
-     * @param string|null $XFulfilmentParty
-     * @return Model\ProcessStatus
-     * @throws Exception\ConnectException when an error occurred in the HTTP connection.
-     * @throws Exception\ResponseException when an unexpected response was received.
-     * @throws Exception\UnauthorizedException when the request was unauthorized.
-     * @throws Exception\RateLimitException when the throttling limit has been reached for the API user.
-     * @throws Exception\Exception when something unexpected went wrong.
-     */
-    public function postOffer(Model\CreateOfferRequest $createOfferRequest, ?string $XFulfilmentParty = null): Model\ProcessStatus
-    {
-        $url = "retailer/offers";
-        $options = [
-            'body' => $createOfferRequest,
-            'produces' => 'application/vnd.retailer.v10+json',
-            'consumes' => 'application/vnd.retailer.v10+json',
-        ];
-        $responseTypes = [
-            '202' => Model\ProcessStatus::class,
-        ];
-
-        return $this->request('POST', $url, $options, $responseTypes);
-    }
-
-    /**
-     * Request an offer export file containing all offers.
-     * @param string $format
-     * @return Model\ProcessStatus
-     * @throws Exception\ConnectException when an error occurred in the HTTP connection.
-     * @throws Exception\ResponseException when an unexpected response was received.
-     * @throws Exception\UnauthorizedException when the request was unauthorized.
-     * @throws Exception\RateLimitException when the throttling limit has been reached for the API user.
-     * @throws Exception\Exception when something unexpected went wrong.
-     */
-    public function postOfferExport(string $format): Model\ProcessStatus
-    {
-        $url = "retailer/offers/export";
-        $options = [
-            'body' => Model\CreateOfferExportRequest::constructFromArray(['format' => $format]),
-            'produces' => 'application/vnd.retailer.v10+json',
-            'consumes' => 'application/vnd.retailer.v10+json',
-        ];
-        $responseTypes = [
-            '202' => Model\ProcessStatus::class,
-        ];
-
-        return $this->request('POST', $url, $options, $responseTypes);
-    }
-
-    /**
-     * Retrieve an offer export file containing all offers.
-     * @param string $reportId Unique identifier for an offer export file.
-     * @return string|null
-     * @throws Exception\ConnectException when an error occurred in the HTTP connection.
-     * @throws Exception\ResponseException when an unexpected response was received.
-     * @throws Exception\UnauthorizedException when the request was unauthorized.
-     * @throws Exception\RateLimitException when the throttling limit has been reached for the API user.
-     * @throws Exception\Exception when something unexpected went wrong.
-     */
-    public function getOfferExport(string $reportId): ?string
-    {
-        $url = "retailer/offers/export/{$reportId}";
-        $options = [
-            'produces' => 'application/vnd.retailer.v10+csv',
-        ];
-        $responseTypes = [
-            '200' => 'string',
-            '404' => 'null',
-        ];
-
-        return $this->request('GET', $url, $options, $responseTypes);
-    }
-
-    /**
-     * Request an unpublished offer report containing all unpublished offers and reasons.
-     * @param string $format
-     * @return Model\ProcessStatus
-     * @throws Exception\ConnectException when an error occurred in the HTTP connection.
-     * @throws Exception\ResponseException when an unexpected response was received.
-     * @throws Exception\UnauthorizedException when the request was unauthorized.
-     * @throws Exception\RateLimitException when the throttling limit has been reached for the API user.
-     * @throws Exception\Exception when something unexpected went wrong.
-     */
-    public function postUnpublishedOfferReport(string $format): Model\ProcessStatus
-    {
-        $url = "retailer/offers/unpublished";
-        $options = [
-            'body' => Model\CreateUnpublishedOfferReportRequest::constructFromArray(['format' => $format]),
-            'produces' => 'application/vnd.retailer.v10+json',
-            'consumes' => 'application/vnd.retailer.v10+json',
-        ];
-        $responseTypes = [
-            '202' => Model\ProcessStatus::class,
-        ];
-
-        return $this->request('POST', $url, $options, $responseTypes);
-    }
-
-    /**
-     * Retrieve an unpublished offer report containing all unpublished offers and reasons.
-     * @param string $reportId Unique identifier for unpublished offer report.
-     * @return string|null
-     * @throws Exception\ConnectException when an error occurred in the HTTP connection.
-     * @throws Exception\ResponseException when an unexpected response was received.
-     * @throws Exception\UnauthorizedException when the request was unauthorized.
-     * @throws Exception\RateLimitException when the throttling limit has been reached for the API user.
-     * @throws Exception\Exception when something unexpected went wrong.
-     */
-    public function getUnpublishedOfferReport(string $reportId): ?string
-    {
-        $url = "retailer/offers/unpublished/{$reportId}";
-        $options = [
-            'produces' => 'application/vnd.retailer.v10+csv',
-        ];
-        $responseTypes = [
-            '200' => 'string',
-            '404' => 'null',
-        ];
-
-        return $this->request('GET', $url, $options, $responseTypes);
-    }
-
-    /**
-     * Retrieve an offer by using the offer id provided to you when creating or listing your offers.
-     * @param string $offerId Unique identifier for an offer.
-     * @return Model\RetailerOffer|null
-     * @throws Exception\ConnectException when an error occurred in the HTTP connection.
-     * @throws Exception\ResponseException when an unexpected response was received.
-     * @throws Exception\UnauthorizedException when the request was unauthorized.
-     * @throws Exception\RateLimitException when the throttling limit has been reached for the API user.
-     * @throws Exception\Exception when something unexpected went wrong.
-     */
-    public function getOffer(string $offerId): ?Model\RetailerOffer
-    {
-        $url = "retailer/offers/{$offerId}";
-        $options = [
-            'produces' => 'application/vnd.retailer.v10+json',
-        ];
-        $responseTypes = [
-            '200' => Model\RetailerOffer::class,
-            '404' => 'null',
-        ];
-
-        return $this->request('GET', $url, $options, $responseTypes);
-    }
-
-    /**
-     * Use this endpoint to send an offer update. This endpoint returns a process status.
-     * @param string $offerId Unique identifier for an offer.
-     * @param Model\UpdateOfferRequest $updateOfferRequest
-     * @return Model\ProcessStatus
-     * @throws Exception\ConnectException when an error occurred in the HTTP connection.
-     * @throws Exception\ResponseException when an unexpected response was received.
-     * @throws Exception\UnauthorizedException when the request was unauthorized.
-     * @throws Exception\RateLimitException when the throttling limit has been reached for the API user.
-     * @throws Exception\Exception when something unexpected went wrong.
-     */
-    public function putOffer(string $offerId, Model\UpdateOfferRequest $updateOfferRequest): Model\ProcessStatus
-    {
-        $url = "retailer/offers/{$offerId}";
-        $options = [
-            'body' => $updateOfferRequest,
-            'produces' => 'application/vnd.retailer.v10+json',
-            'consumes' => 'application/vnd.retailer.v10+json',
-        ];
-        $responseTypes = [
-            '202' => Model\ProcessStatus::class,
-        ];
-
-        return $this->request('PUT', $url, $options, $responseTypes);
-    }
-
-    /**
-     * Delete an offer by id.
-     * @param string $offerId Unique identifier for an offer.
-     * @return Model\ProcessStatus
-     * @throws Exception\ConnectException when an error occurred in the HTTP connection.
-     * @throws Exception\ResponseException when an unexpected response was received.
-     * @throws Exception\UnauthorizedException when the request was unauthorized.
-     * @throws Exception\RateLimitException when the throttling limit has been reached for the API user.
-     * @throws Exception\Exception when something unexpected went wrong.
-     */
-    public function deleteOffer(string $offerId): Model\ProcessStatus
-    {
-        $url = "retailer/offers/{$offerId}";
-        $options = [
-            'produces' => 'application/vnd.retailer.v10+json',
-        ];
-        $responseTypes = [
-            '202' => Model\ProcessStatus::class,
-        ];
-
-        return $this->request('DELETE', $url, $options, $responseTypes);
-    }
-
-    /**
-     * Update price(s) for offer by id.
-     * @param string $offerId Unique identifier for an offer.
-     * @param Model\Pricing $pricing
-     * @return Model\ProcessStatus
-     * @throws Exception\ConnectException when an error occurred in the HTTP connection.
-     * @throws Exception\ResponseException when an unexpected response was received.
-     * @throws Exception\UnauthorizedException when the request was unauthorized.
-     * @throws Exception\RateLimitException when the throttling limit has been reached for the API user.
-     * @throws Exception\Exception when something unexpected went wrong.
-     */
-    public function updateOfferPrice(string $offerId, Model\Pricing $pricing): Model\ProcessStatus
-    {
-        $url = "retailer/offers/{$offerId}/price";
-        $options = [
-            'body' => Model\UpdateOfferPriceRequest::constructFromArray(['pricing' => $pricing]),
-            'produces' => 'application/vnd.retailer.v10+json',
-            'consumes' => 'application/vnd.retailer.v10+json',
-        ];
-        $responseTypes = [
-            '202' => Model\ProcessStatus::class,
-        ];
-
-        return $this->request('PUT', $url, $options, $responseTypes);
-    }
-
-    /**
-     * Update stock for offer by id.
-     * @param string $offerId Unique identifier for an offer.
-     * @param Model\UpdateOfferStockRequest $updateOfferStockRequest
-     * @param string|null $XFulfilmentParty
-     * @return Model\ProcessStatus
-     * @throws Exception\ConnectException when an error occurred in the HTTP connection.
-     * @throws Exception\ResponseException when an unexpected response was received.
-     * @throws Exception\UnauthorizedException when the request was unauthorized.
-     * @throws Exception\RateLimitException when the throttling limit has been reached for the API user.
-     * @throws Exception\Exception when something unexpected went wrong.
-     */
-    public function updateOfferStock(string $offerId, Model\UpdateOfferStockRequest $updateOfferStockRequest, ?string $XFulfilmentParty = null): Model\ProcessStatus
-    {
-        $url = "retailer/offers/{$offerId}/stock";
-        $options = [
-            'body' => $updateOfferStockRequest,
-            'produces' => 'application/vnd.retailer.v10+json',
-            'consumes' => 'application/vnd.retailer.v10+json',
-        ];
-        $responseTypes = [
-            '202' => Model\ProcessStatus::class,
-        ];
-
-        return $this->request('PUT', $url, $options, $responseTypes);
-    }
-
-    /**
      * Gets a paginated list of all orders for a retailer.
      * @param int|null $page The requested page number with a page size of 50 items.
      * @param Enum\GetOrdersFulfilmentMethod|null $fulfilmentMethod Fulfilled by the retailer (FBR) or fulfilled by
@@ -835,7 +484,7 @@ class Client extends BaseClient
      * @throws Exception\RateLimitException when the throttling limit has been reached for the API user.
      * @throws Exception\Exception when something unexpected went wrong.
      */
-    public function getProductCategories(?string $AcceptLanguage = null): array
+    public function getProductCategories(?string $AcceptLanguage = 'nl'): array
     {
         $url = "retailer/products/categories";
         $options = [
@@ -1083,91 +732,12 @@ class Client extends BaseClient
     }
 
     /**
-     * Gets a paginated list of all promotions for a retailer.
-     * @param Enum\GetPromotionsPromotionType $promotionType The type(s) of promotion to be retrieved.
-     * @param int|null $page The requested page number with a page size of 50 items.
-     * @return Model\ReducedPromotion[]
-     * @throws Exception\ConnectException when an error occurred in the HTTP connection.
-     * @throws Exception\ResponseException when an unexpected response was received.
-     * @throws Exception\UnauthorizedException when the request was unauthorized.
-     * @throws Exception\RateLimitException when the throttling limit has been reached for the API user.
-     * @throws Exception\Exception when something unexpected went wrong.
-     */
-    public function getPromotions(Enum\GetPromotionsPromotionType $promotionType, ?int $page = 1): array
-    {
-        $url = "retailer/promotions";
-        $options = [
-            'query' => [
-                'promotion-type' => $promotionType->value,
-                'page' => $page,
-            ],
-            'produces' => 'application/vnd.retailer.v10+json',
-        ];
-        $responseTypes = [
-            '200' => Model\Promotions::class,
-        ];
-
-        return $this->request('GET', $url, $options, $responseTypes)->promotions;
-    }
-
-    /**
-     * Gets the details of a promotion.
-     * @param string $promotionId The identifier of the promotion.
-     * @return Model\Promotion|null
-     * @throws Exception\ConnectException when an error occurred in the HTTP connection.
-     * @throws Exception\ResponseException when an unexpected response was received.
-     * @throws Exception\UnauthorizedException when the request was unauthorized.
-     * @throws Exception\RateLimitException when the throttling limit has been reached for the API user.
-     * @throws Exception\Exception when something unexpected went wrong.
-     */
-    public function getPromotion(string $promotionId): ?Model\Promotion
-    {
-        $url = "retailer/promotions/{$promotionId}";
-        $options = [
-            'produces' => 'application/vnd.retailer.v10+json',
-        ];
-        $responseTypes = [
-            '200' => Model\Promotion::class,
-            '404' => 'null',
-        ];
-
-        return $this->request('GET', $url, $options, $responseTypes);
-    }
-
-    /**
-     * Gets a paginated list of all products that are present within a promotion.
-     * @param string $promotionId The identifier of the promotion.
-     * @param int|null $page The requested page number with a page size of 50 items.
-     * @return Model\Product[]
-     * @throws Exception\ConnectException when an error occurred in the HTTP connection.
-     * @throws Exception\ResponseException when an unexpected response was received.
-     * @throws Exception\UnauthorizedException when the request was unauthorized.
-     * @throws Exception\RateLimitException when the throttling limit has been reached for the API user.
-     * @throws Exception\Exception when something unexpected went wrong.
-     */
-    public function getProducts(string $promotionId, ?int $page = 1): array
-    {
-        $url = "retailer/promotions/{$promotionId}/products";
-        $options = [
-            'query' => [
-                'page' => $page,
-            ],
-            'produces' => 'application/vnd.retailer.v10+json',
-        ];
-        $responseTypes = [
-            '200' => Model\Products::class,
-        ];
-
-        return $this->request('GET', $url, $options, $responseTypes)->products;
-    }
-
-    /**
      * Gets a list of replenishments.
      * @param string|null $reference Custom user defined reference to identify the replenishment.
      * @param string|null $ean The EAN number associated with this product.
      * @param string|null $startDate The creation start date to find the replenishment. In ISO 8601 format.
      * @param string|null $endDate The end date of the range to find the replenishment. In ISO 8601 format.
-     * @param array $state The current state(s) of the replenishment.
+     * @param string[] $state The current state(s) of the replenishment.
      * @param int|null $page The requested page number with a page size of 50 items.
      * @return Model\ReducedReplenishment[]
      * @throws Exception\ConnectException when an error occurred in the HTTP connection.
@@ -2013,6 +1583,106 @@ class Client extends BaseClient
     }
 
     /**
+     * Gets the details of a catalog product by means of its EAN.
+     * @param string $ean The EAN number associated with this product.
+     * @param string|null $AcceptLanguage The language in which the catalog product details will be retrieved.
+     * @return Model\CatalogProduct|null
+     * @throws Exception\ConnectException when an error occurred in the HTTP connection.
+     * @throws Exception\ResponseException when an unexpected response was received.
+     * @throws Exception\UnauthorizedException when the request was unauthorized.
+     * @throws Exception\RateLimitException when the throttling limit has been reached for the API user.
+     * @throws Exception\Exception when something unexpected went wrong.
+     */
+    public function getCatalogProduct(string $ean, ?string $AcceptLanguage = null): ?Model\CatalogProduct
+    {
+        $url = "retailer/content/catalog-products/{$ean}";
+        $options = [
+            'produces' => 'application/vnd.retailer.v10+json',
+            'language' => $AcceptLanguage,
+        ];
+        $responseTypes = [
+            '200' => Model\CatalogProduct::class,
+            '404' => 'null',
+        ];
+
+        return $this->request('GET', $url, $options, $responseTypes);
+    }
+
+    /**
+     * Gets a selected number of recommendations for a product.
+     * @param Model\ChunkRecommendationsAttributes[] $productContents
+     * @return Model\ChunkRecommendationsPredictions[]
+     * @throws Exception\ConnectException when an error occurred in the HTTP connection.
+     * @throws Exception\ResponseException when an unexpected response was received.
+     * @throws Exception\UnauthorizedException when the request was unauthorized.
+     * @throws Exception\RateLimitException when the throttling limit has been reached for the API user.
+     * @throws Exception\Exception when something unexpected went wrong.
+     */
+    public function getChunkRecommendations(array $productContents): array
+    {
+        $url = "retailer/content/chunk-recommendations";
+        $options = [
+            'body' => Model\ChunkRecommendationsRequest::constructFromArray(['productContents' => $productContents]),
+            'produces' => 'application/vnd.retailer.v10+json',
+            'consumes' => 'application/vnd.retailer.v10+json',
+        ];
+        $responseTypes = [
+            '200' => Model\ChunkRecommendationsResponse::class,
+        ];
+
+        return $this->request('POST', $url, $options, $responseTypes)->recommendations;
+    }
+
+    /**
+     * Create content for an existing product.
+     * @param Model\CreateProductContentSingleRequest $createProductContentSingleRequest
+     * @return Model\ProcessStatus
+     * @throws Exception\ConnectException when an error occurred in the HTTP connection.
+     * @throws Exception\ResponseException when an unexpected response was received.
+     * @throws Exception\UnauthorizedException when the request was unauthorized.
+     * @throws Exception\RateLimitException when the throttling limit has been reached for the API user.
+     * @throws Exception\Exception when something unexpected went wrong.
+     */
+    public function postProductContent(Model\CreateProductContentSingleRequest $createProductContentSingleRequest): Model\ProcessStatus
+    {
+        $url = "retailer/content/products";
+        $options = [
+            'body' => $createProductContentSingleRequest,
+            'produces' => 'application/vnd.retailer.v10+json',
+            'consumes' => 'application/vnd.retailer.v10+json',
+        ];
+        $responseTypes = [
+            '202' => Model\ProcessStatus::class,
+        ];
+
+        return $this->request('POST', $url, $options, $responseTypes);
+    }
+
+    /**
+     * Gets the upload report of the product content submitted by upload id.
+     * @param string $uploadId The identifier of the upload report.
+     * @return Model\UploadReportResponse|null
+     * @throws Exception\ConnectException when an error occurred in the HTTP connection.
+     * @throws Exception\ResponseException when an unexpected response was received.
+     * @throws Exception\UnauthorizedException when the request was unauthorized.
+     * @throws Exception\RateLimitException when the throttling limit has been reached for the API user.
+     * @throws Exception\Exception when something unexpected went wrong.
+     */
+    public function getUploadReport(string $uploadId): ?Model\UploadReportResponse
+    {
+        $url = "retailer/content/upload-report/{$uploadId}";
+        $options = [
+            'produces' => 'application/vnd.retailer.v10+json',
+        ];
+        $responseTypes = [
+            '200' => Model\UploadReportResponse::class,
+            '404' => 'null',
+        ];
+
+        return $this->request('GET', $url, $options, $responseTypes);
+    }
+
+    /**
      * Retrieve a list of process statuses, which shows information regarding previously executed PUT/POST/DELETE
      * requests in descending order. You need to supply an entity id and event type. Please note: process status
      * instances are only retained for a limited period of time after completion. Outside of this period, deleted
@@ -2102,6 +1772,166 @@ class Client extends BaseClient
         $responseTypes = [
             '200' => Model\ProcessStatus::class,
             '404' => 'null',
+        ];
+
+        return $this->request('GET', $url, $options, $responseTypes);
+    }
+
+    /**
+     * Get offers
+     * @param string[] $offerIds List of offer ids to search for.
+     * @param string[] $eans List of eans to search for
+     * @param string|null $reference Filter offers by reference.
+     * @param bool|null $forSale Filter offers based on whether they are for sale.
+     * @param string|null $lastModifiedDateTime Filter offers updated since the specified date-time. The timestamp
+     * should be in ISO 8601 format (UTC).
+     * @param int|null $pageSize The number of offers per page.
+     * @param string|null $cursor Cursor token used to retrieve the next page of results.
+     * @return Model\OfferListResponse
+     * @throws Exception\ConnectException when an error occurred in the HTTP connection.
+     * @throws Exception\ResponseException when an unexpected response was received.
+     * @throws Exception\UnauthorizedException when the request was unauthorized.
+     * @throws Exception\RateLimitException when the throttling limit has been reached for the API user.
+     * @throws Exception\Exception when something unexpected went wrong.
+     */
+    public function getOffers(array $offerIds = [], array $eans = [], ?string $reference = null, ?bool $forSale = null, ?string $lastModifiedDateTime = null, ?int $pageSize = null, ?string $cursor = null): Model\OfferListResponse
+    {
+        $url = "retailer/offers";
+        $options = [
+            'query' => [
+                'offer-ids' => $offerIds,
+                'eans' => $eans,
+                'reference' => $reference,
+                'for-sale' => $forSale,
+                'last-modified-date-time' => $lastModifiedDateTime,
+                'page-size' => $pageSize,
+                'cursor' => $cursor,
+            ],
+            'produces' => 'application/vnd.retailer.v11+json',
+        ];
+        $responseTypes = [
+            '200' => Model\OfferListResponse::class,
+        ];
+
+        return $this->request('GET', $url, $options, $responseTypes);
+    }
+
+    /**
+     * Create a new offer
+     * @param Model\CreateOfferRequest $createOfferRequest
+     * @return Model\RetailerOffer
+     * @throws Exception\ConnectException when an error occurred in the HTTP connection.
+     * @throws Exception\ResponseException when an unexpected response was received.
+     * @throws Exception\UnauthorizedException when the request was unauthorized.
+     * @throws Exception\RateLimitException when the throttling limit has been reached for the API user.
+     * @throws Exception\Exception when something unexpected went wrong.
+     */
+    public function createOffer(Model\CreateOfferRequest $createOfferRequest): Model\RetailerOffer
+    {
+        $url = "retailer/offers";
+        $options = [
+            'body' => $createOfferRequest,
+            'produces' => 'application/vnd.retailer.v11+json',
+            'consumes' => 'application/vnd.retailer.v11+json',
+        ];
+        $responseTypes = [
+            '201' => Model\RetailerOffer::class,
+        ];
+
+        return $this->request('POST', $url, $options, $responseTypes);
+    }
+
+    /**
+     * Get an offer by offer id
+     * @param string $offerId The unique identifier of the offer.
+     * @return Model\OfferResponse|null
+     * @throws Exception\ConnectException when an error occurred in the HTTP connection.
+     * @throws Exception\ResponseException when an unexpected response was received.
+     * @throws Exception\UnauthorizedException when the request was unauthorized.
+     * @throws Exception\RateLimitException when the throttling limit has been reached for the API user.
+     * @throws Exception\Exception when something unexpected went wrong.
+     */
+    public function getOffer(string $offerId): ?Model\OfferResponse
+    {
+        $url = "retailer/offers/{$offerId}";
+        $options = [
+            'produces' => 'application/vnd.retailer.v11+json',
+        ];
+        $responseTypes = [
+            '200' => Model\OfferResponse::class,
+            '404' => 'null',
+        ];
+
+        return $this->request('GET', $url, $options, $responseTypes);
+    }
+
+    /**
+     * Delete offer by id
+     * @param string $offerId The unique identifier of the offer to be deleted.
+     * @return void
+     * @throws Exception\ConnectException when an error occurred in the HTTP connection.
+     * @throws Exception\ResponseException when an unexpected response was received.
+     * @throws Exception\UnauthorizedException when the request was unauthorized.
+     * @throws Exception\RateLimitException when the throttling limit has been reached for the API user.
+     * @throws Exception\Exception when something unexpected went wrong.
+     */
+    public function deleteOffer(string $offerId): void
+    {
+        $url = "retailer/offers/{$offerId}";
+        $options = [
+            'produces' => 'application/vnd.retailer.v11+json',
+        ];
+        $responseTypes = [
+            '204' => 'null',
+        ];
+
+        $this->request('DELETE', $url, $options, $responseTypes);
+    }
+
+    /**
+     * Update an offer
+     * @param string $offerId The unique identifier of the offer to be updated.
+     * @param Model\PatchOfferRequest $patchOfferRequest
+     * @return void
+     * @throws Exception\ConnectException when an error occurred in the HTTP connection.
+     * @throws Exception\ResponseException when an unexpected response was received.
+     * @throws Exception\UnauthorizedException when the request was unauthorized.
+     * @throws Exception\RateLimitException when the throttling limit has been reached for the API user.
+     * @throws Exception\Exception when something unexpected went wrong.
+     */
+    public function updateOffer(string $offerId, Model\PatchOfferRequest $patchOfferRequest): void
+    {
+        $url = "retailer/offers/{$offerId}";
+        $options = [
+            'body' => $patchOfferRequest,
+            'produces' => 'application/vnd.retailer.v11+json',
+            'consumes' => 'application/vnd.retailer.v11+json',
+        ];
+        $responseTypes = [
+            '204' => 'null',
+        ];
+
+        $this->request('PATCH', $url, $options, $responseTypes);
+    }
+
+    /**
+     * Get not for sale reasons for an offer by offer id
+     * @param string $offerId The unique identifier of the offer.
+     * @return Model\NotForSaleReasons
+     * @throws Exception\ConnectException when an error occurred in the HTTP connection.
+     * @throws Exception\ResponseException when an unexpected response was received.
+     * @throws Exception\UnauthorizedException when the request was unauthorized.
+     * @throws Exception\RateLimitException when the throttling limit has been reached for the API user.
+     * @throws Exception\Exception when something unexpected went wrong.
+     */
+    public function getNotForSaleReasons(string $offerId): Model\NotForSaleReasons
+    {
+        $url = "retailer/offers/{$offerId}/not-for-sale-reasons";
+        $options = [
+            'produces' => 'application/vnd.retailer.v11+json',
+        ];
+        $responseTypes = [
+            '200' => Model\NotForSaleReasons::class,
         ];
 
         return $this->request('GET', $url, $options, $responseTypes);
