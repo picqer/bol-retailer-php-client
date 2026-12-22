@@ -769,7 +769,7 @@ class BaseClientTest extends TestCase
         ]);
 
         $this->assertArrayHasKey('query', $actualOptions);
-        $this->assertEquals('foo=bar', $actualOptions['query']);
+        $this->assertEquals(['foo' => 'bar'], $actualOptions['query']);
     }
 
     public function testQueryParameterWithValueNullIsNotSentInRequest()
@@ -796,10 +796,10 @@ class BaseClientTest extends TestCase
         ]);
 
         $this->assertArrayHasKey('query', $actualOptions);
-        $this->assertEquals('foo=bar', $actualOptions['query']);
+        $this->assertEquals(['foo' => 'bar'], $actualOptions['query']);
     }
 
-    public function testQueryParameterArrayIsSentAsRepeatedParameterAndBooleanAsWord()
+    public function testExplodedQuerySendsArrayAsRepeatedParameterAndBooleanAsWord()
     {
         $this->authenticateByClientCredentials();
 
@@ -820,7 +820,9 @@ class BaseClientTest extends TestCase
                 'for-sale' => true,
                 'vvb-only' => false,
                 'date' => '2026-12-01T10:15:30+01:00',
+                'cursor' => null,
             ],
+            'explodeQuery' => true,
         ], [
             '200' => 'string'
         ]);

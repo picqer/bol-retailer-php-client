@@ -8,7 +8,7 @@
             "name": "developers.bol.com",
             "url": "https://developers.bol.com"
         },
-        "version": "10.0.3",
+        "version": "10.x",
         "x-logo": {
             "url": "https://api.bol.com/retailer/public/Retailer-API/_images/bolcom_logo.png",
             "altText": "bol.com logo"
@@ -34,9 +34,6 @@
                 "summary": "Get the status of an asynchronous process by entity id and event type for a retailer",
                 "description": "Retrieve a list of process statuses, which shows information regarding previously executed PUT/POST/DELETE requests in descending order. You need to supply an entity id and event type. Please note: process status instances are only retained for a limited period of time after completion. Outside of this period, deleted process statuses will no longer be returned. Please handle this accordingly, by stopping any active polling for these statuses.",
                 "operationId": "get-process-status-entity-id",
-                "x-bol-scopes": [
-                    "any.any"
-                ],
                 "parameters": [
                     {
                         "name": "entity-id",
@@ -129,9 +126,6 @@
                                 }
                             }
                         }
-                    },
-                    "403": {
-                        "$ref": "../common/responses.yaml#/components/responses/403_FORBIDDEN"
                     }
                 }
             },
@@ -141,9 +135,6 @@
                 ],
                 "summary": "Get the status of multiple asynchronous processes by an array of process status ids for a retailer",
                 "description": "Retrieve a list of process statuses, which shows information regarding previously executed PUT/POST/DELETE requests. No more than 1000 process status id's can be sent in a single request. Please note: process status instances are only retained for a limited period of time after completion. Outside of this period, deleted process statuses will no longer be returned. Please handle this accordingly, by stopping any active polling for these statuses.",
-                "x-bol-scopes": [
-                    "any.any"
-                ],
                 "operationId": "get-process-status-bulk",
                 "requestBody": {
                     "content": {
@@ -190,9 +181,6 @@
                                 }
                             }
                         }
-                    },
-                    "403": {
-                        "$ref": "../common/responses.yaml#/components/responses/403_FORBIDDEN"
                     }
                 }
             }
@@ -205,9 +193,6 @@
                 "summary": "Get the status of an asynchronous process by process status id",
                 "description": "Retrieve a specific process status, which shows information regarding a previously executed PUT/POST/DELETE request. All PUT/POST/DELETE requests on the other endpoints will supply a process status id in the related response. You can use this id to retrieve a status by using the endpoint below. Please note: process status instances are only retained for a limited period of time after completion. Outside of this period, a 404 will be returned for missing process statuses. Please handle this accordingly, by stopping any active polling for these statuses.",
                 "operationId": "get-process-status",
-                "x-bol-scopes": [
-                    "any.any"
-                ],
                 "parameters": [
                     {
                         "name": "process-status-id",
@@ -235,9 +220,6 @@
                                 }
                             }
                         }
-                    },
-                    "403": {
-                        "$ref": "../common/responses.yaml#/components/responses/403_FORBIDDEN"
                     },
                     "404": {
                         "description": "Not found: The requested item could not be found.",
@@ -294,14 +276,12 @@
                     "host": {
                         "type": "string",
                         "description": "Host identifier describing the server instance that reported the problem.",
-                        "nullable": true,
                         "example": "Instance-001"
                     },
                     "instance": {
                         "type": "string",
                         "description": "Full URI path of the resource that reported the problem.",
                         "format": "uri",
-                        "nullable": true,
                         "example": "https://api.bol.com//retailer/resource"
                     },
                     "violations": {
@@ -365,43 +345,32 @@
             "Link": {
                 "type": "object",
                 "properties": {
+                    "rel": {
+                        "type": "string"
+                    },
                     "href": {
                         "type": "string"
                     },
-                    "rel": {
-                        "type": "string",
-                        "nullable": true
-                    },
-                    "method": {
-                        "type": "string",
-                        "nullable": true
-                    },
                     "hreflang": {
-                        "type": "string",
-                        "nullable": true
+                        "type": "string"
+                    },
+                    "media": {
+                        "type": "string"
                     },
                     "title": {
-                        "type": "string",
-                        "nullable": true
+                        "type": "string"
                     },
                     "type": {
-                        "type": "string",
-                        "nullable": true
+                        "type": "string"
                     },
                     "deprecation": {
-                        "type": "string",
-                        "nullable": true
+                        "type": "string"
                     },
                     "profile": {
-                        "type": "string",
-                        "nullable": true
+                        "type": "string"
                     },
                     "name": {
-                        "type": "string",
-                        "nullable": true
-                    },
-                    "templated": {
-                        "type": "boolean"
+                        "type": "string"
                     }
                 }
             },
@@ -410,6 +379,7 @@
                     "createTimestamp",
                     "description",
                     "eventType",
+                    "links",
                     "status"
                 ],
                 "type": "object",
@@ -417,13 +387,11 @@
                     "processStatusId": {
                         "type": "string",
                         "description": "The process status id.",
-                        "nullable": true,
                         "example": "1234567"
                     },
                     "entityId": {
                         "type": "string",
                         "description": "The id of the object being processed. For example, in case of a shipment process id, you will receive the id of the order item being processed.",
-                        "nullable": true,
                         "example": "987654321"
                     },
                     "eventType": {
@@ -450,7 +418,6 @@
                     "errorMessage": {
                         "type": "string",
                         "description": "Shows error message if applicable.",
-                        "nullable": true,
                         "example": "Example process status error message."
                     },
                     "createTimestamp": {

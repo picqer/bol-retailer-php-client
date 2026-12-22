@@ -444,12 +444,15 @@ class BaseClient
         // encode the body if a model is supplied for it
         if (isset($options['body']) && $options['body'] instanceof AbstractModel) {
             $httpOptions['headers']['Content-Type'] = $options['consumes'] ?? static::API_CONTENT_TYPE_FALLBACK;
-            $httpOptions['body'] = json_encode($options['body']->toArray(true, true));
+            $httpOptions['body'] = json_encode($options['body']->toArray(true, $options['omitEmptyArrays'] ?? false));
         }
 
         // pass through query parameters without null values
         if (isset($options['query'])) {
-            $httpOptions['query'] = $this->buildQuery($options['query']);
+            $query = array_filter($options['query'], function ($value) {
+                return $value !== null;
+            });
+            $httpOptions['query'] = ($options['explodeQuery'] ?? false) ? $this->explodeQuery($query) : $query;
         }
 
         // pass through multipart parameters without null values
@@ -470,21 +473,17 @@ class BaseClient
     }
 
     /**
-     * Builds the query string. Null values are left out, an array is sent as the same parameter for each value
-     * (`eans=1&eans=2`) and a boolean as `true` or `false`.
+     * Builds a query string in which an array is sent as the same parameter for each value (`eans=1&eans=2`), and a
+     * boolean as `true` or `false`.
      * @param array $query Query parameters
      * @return string Query string
      */
-    private function buildQuery(array $query): string
+    private function explodeQuery(array $query): string
     {
         $parts = [];
 
         foreach ($query as $name => $value) {
             foreach (is_array($value) ? $value : [$value] as $item) {
-                if ($item === null) {
-                    continue;
-                }
-
                 if (is_bool($item)) {
                     $item = $item ? 'true' : 'false';
                 }

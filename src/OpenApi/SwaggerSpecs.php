@@ -16,7 +16,7 @@ class SwaggerSpecs
      */
     public static function loadAll(): SwaggerSpecs
     {
-        $result = null;
+        $result = new SwaggerSpecs(['paths' => [], 'components' => ['schemas' => []]]);
 
         foreach (SpecsDownloader::SPECS as $spec) {
             $specs = (new SwaggerSpecs())->load(__DIR__ . DIRECTORY_SEPARATOR . $spec['target']);
@@ -25,14 +25,19 @@ class SwaggerSpecs
                 $specs = $specs->withoutPaths($spec['excludePaths']);
             }
 
-            $result = $result === null ? $specs : $result->merge($specs);
+            if ($spec['normalize'] ?? false) {
+                $specs = $specs->withSingleAllOfUnwrapped()->withInlineObjectsAsSchemas();
+            }
+
+            $specs = $specs
+                ->withRenamedSchemas($spec['renameSchemas'] ?? [])
+                ->withRequestOptions($spec['requestOptions'] ?? [])
+                ->withoutUnusedSchemas();
+
+            $result = $result->merge($specs);
         }
 
-        return $result
-            ->withSingleAllOfUnwrapped()
-            ->withEnumListsSplit()
-            ->withInlineObjectsAsSchemas()
-            ->withoutUnusedSchemas();
+        return $result;
     }
 
     public function load(string $file): SwaggerSpecs
@@ -64,6 +69,13 @@ class SwaggerSpecs
         $resultSpecs = $this->specs;
         $otherSpecs = $specs->getSpecs();
 
+        $schemas = $resultSpecs['components']['schemas'];
+        foreach (array_intersect_key($otherSpecs['components']['schemas'], $schemas) as $type => $schema) {
+            if ($schema != $schemas[$type]) {
+                throw new \Exception("Schema '{$type}' is defined more than once, with different definitions");
+            }
+        }
+
         $resultSpecs['paths'] = array_merge($resultSpecs['paths'], $otherSpecs['paths']);
         $resultSpecs['components']['schemas'] = array_merge($resultSpecs['components']['schemas'], $otherSpecs['components']['schemas']);
 
@@ -81,6 +93,50 @@ class SwaggerSpecs
         foreach (array_keys($resultSpecs['paths']) as $path) {
             if (preg_match($pattern, $path)) {
                 unset($resultSpecs['paths'][$path]);
+            }
+        }
+
+        return new SwaggerSpecs($resultSpecs);
+    }
+
+    /**
+     * Renames schemas and the references to them.
+     * @param array<string, string> $names New name per schema
+     */
+    public function withRenamedSchemas(array $names): SwaggerSpecs
+    {
+        $resultSpecs = $this->specs;
+
+        $schemas = [];
+        foreach ($resultSpecs['components']['schemas'] as $type => $schema) {
+            $schemas[$names[$type] ?? $type] = $schema;
+        }
+        $resultSpecs['components']['schemas'] = $schemas;
+
+        array_walk_recursive($resultSpecs, function (mixed &$value, int|string $key) use ($names): void {
+            $prefix = '#/components/schemas/';
+            if (is_string($value) && str_starts_with($value, $prefix)) {
+                $type = substr($value, strlen($prefix));
+                $value = $prefix . ($names[$type] ?? $type);
+            }
+        });
+
+        return new SwaggerSpecs($resultSpecs);
+    }
+
+    /**
+     * Adds options to every operation, the ClientGenerator passes them to the request.
+     * @param array<string, bool> $options
+     */
+    public function withRequestOptions(array $options): SwaggerSpecs
+    {
+        $resultSpecs = $this->specs;
+
+        if ($options) {
+            foreach ($resultSpecs['paths'] as $path => $operations) {
+                foreach (array_keys($operations) as $method) {
+                    $resultSpecs['paths'][$path][$method]['x-request-options'] = $options;
+                }
             }
         }
 
@@ -107,33 +163,6 @@ class SwaggerSpecs
         foreach ($node as $key => $value) {
             if (is_array($value)) {
                 $node[$key] = $this->unwrapSingleAllOf($value);
-            }
-        }
-
-        return $node;
-    }
-
-    /**
-     * Splits an enum that the specifications define as one comma separated string into its values, for example
-     * ["SUFFICIENT, INSUFFICIENT"] into ["SUFFICIENT", "INSUFFICIENT"].
-     */
-    public function withEnumListsSplit(): SwaggerSpecs
-    {
-        return new SwaggerSpecs($this->splitEnumLists($this->specs));
-    }
-
-    private function splitEnumLists(array $node): array
-    {
-        $enum = $node['enum'] ?? null;
-        $isList = is_array($enum) && count($enum) === 1 && is_string($enum[0] ?? null);
-
-        if ($isList && preg_match('/^[\w\-]+(, ?[\w\-]+)+$/', $enum[0])) {
-            $node['enum'] = preg_split('/, ?/', $enum[0]);
-        }
-
-        foreach ($node as $key => $value) {
-            if (is_array($value)) {
-                $node[$key] = $this->splitEnumLists($value);
             }
         }
 

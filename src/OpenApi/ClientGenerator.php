@@ -160,6 +160,10 @@ class ClientGenerator
             $code[] = sprintf('            \'language\' => %s,', '$AcceptLanguage');
         }
 
+        foreach ($methodDefinition['x-request-options'] ?? [] as $option => $value) {
+            $code[] = sprintf('            \'%s\' => %s,', $option, var_export($value, true));
+        }
+
         $code[] = '        ];';
         $options = '$options';
 
@@ -314,10 +318,6 @@ class ClientGenerator
             } else {
                 $argument['php'] = static::$paramTypeMapping[$parameter['schema']['type']];
                 $argument['doc'] = $argument['php'];
-                $itemsType = $parameter['schema']['items']['type'] ?? '';
-                if ($argument['php'] == 'array' && isset(static::$paramTypeMapping[$itemsType])) {
-                    $argument['doc'] = static::$paramTypeMapping[$itemsType] . '[]';
-                }
                 $argument['name'] = $this->kebabCaseToCamelCase($parameter['name']);
                 $argument['paramName'] = $parameter['name'];
 

@@ -3,10 +3,9 @@ This is an open source PHP client for the [Bol.com Retailer API](https://api.bol
 
 Bol.com versions the Retailer API per resource. This client uses:
 - [Offers API](https://api.bol.com/registry/redoc/offers/offers-v11.html) version 11, as version 10 of the offers endpoints is discontinued on 1 February 2027.
-- [Product Content API](https://api.bol.com/registry/redoc/product-content/product-content-v10.html) and [Process Status API](https://api.bol.com/registry/redoc/process-status/process-status-v10.html) version 10.
-- [Retailer API](https://api.bol.com/retailer/public/redoc/v10/retailer.html) version 10 for all other endpoints.
+- Version 10 for all other endpoints.
 
-The namespace stays `Picqer\BolRetailerV10` for all of them.
+The namespace stays `Picqer\BolRetailerV10` for both.
 
 ## Installation
 This project can easily be installed through Composer:
@@ -16,7 +15,7 @@ composer require picqer/bol-retailer-php-client "^11"
 ```
 
 ## Upgrading from version 10
-Version 11 replaces the offers endpoints with version 11 of the Offers API:
+Version 11 replaces the offers endpoints with version 11 of the Offers API. All other endpoints and their models stay the same.
 - `getOffers()` is new and lists your offers per page. Pass `$offerList->page->nextCursor` as `cursor` to get the next page. It replaces the offer export (`postOfferExport()` and `getOfferExport()`), and there is no replacement for the unpublished offer report (`postUnpublishedOfferReport()` and `getUnpublishedOfferReport()`).
 - `createOffer()`, `updateOffer()` and `deleteOffer()` are handled right away: they no longer return a process status. `createOffer()` returns a `RetailerOffer` with the id of the new offer.
 - `updateOffer()` sends a PATCH with only the fields you set, and replaces `putOffer()`, `updateOfferPrice()` and `updateOfferStock()`. For example, to update the stock:
@@ -31,11 +30,6 @@ Version 11 replaces the offers endpoints with version 11 of the Offers API:
 - `postOffer()` is renamed to `createOffer()`, and `getOffer()` returns an `OfferResponse`. An offer of a product that bol.com knows has no product title: only an offer of an unknown product has `unknownProductTitle`. Use `getCatalogProduct()` for the title of a known product.
 - `getNotForSaleReasons()` is new.
 - The condition of an offer is a `NewCondition`, `SecondhandCondition` or `RefurbishedCondition`, all extending `Condition`. In the same way, a reason why an offer is not for sale is a subtype of `Reason` per category.
-
-Other changes:
-- The promotions endpoints (`getPromotions()`, `getPromotion()` and `getProducts()`) are no longer in the Retailer API specification of bol.com, so they are removed.
-- A request body leaves out array fields that are empty. Array fields of a model are an empty array by default, and sending them would clear those fields in a PATCH.
-- An array in the query is sent as the same parameter for each value (`eans=1&eans=2`) instead of `eans[0]=1&eans[1]=2`, and a boolean as `true` or `false` instead of `1` or `0`.
 
 ## Usage
 Create an instance of the client and authenticate using the [Client Credentials flow](https://api.bol.com/retailer/public/Retailer-API/authentication.html#_client_credentials_flow)
@@ -181,7 +175,7 @@ Please follow the guidelines below if you want to contribute.
 - Add the latest API specs of the version you want to contribute to and generate the models and client (see: 'Generated Models and Client').
 - Sometimes generation fails due to an error or outputs unexpected code. Fix this in the generator class, do not alter generated classes manually.
 - If a generator required a change due to a quirk in the Bol.com API specs, please add that case to the 'Known quirks' section of this README. It would be great if you check whether the current known quirks are still relevant.
-- Bol.com now versions per resource. To move a resource to a new version, add its specification to `SpecsDownloader::SPECS` and, if needed, exclude its paths from an earlier specification with `excludePaths`.
+- Bol.com now versions per resource. To move a resource to a new version, add its specification to `SpecsDownloader::SPECS` and exclude its paths from the earlier specification with `excludePaths`.
 - If you contribute with a new major version of the whole Retailer API, any references to 'v10' have to be replaced with the new version:
   - Rename the namespaces in `/src`, `/tests` and `composer.json`.
   - Replace 'v10' with the new version in the test fixtures and in `BaseClient`.
@@ -189,16 +183,15 @@ Please follow the guidelines below if you want to contribute.
 
 ## Generated Models and Client
 The Client and all models are generated from these specifications, which are merged in this order:
-- [Retailer API v10](https://api.bol.com/retailer/public/apispec/Retailer%20API%20-%20v10) (`src/OpenApi/retailer.json`), without the offers endpoints.
-- [Product Content API v10](https://api.bol.com/registry/api-definitions/product-content/product-content-v10.yaml) (`src/OpenApi/product-content.json`).
-- [Process Status API v10](https://api.bol.com/registry/api-definitions/process-status/process-status-v10.yaml) (`src/OpenApi/process-status.json`).
+- Retailer API v10 (`src/OpenApi/retailer.json`), without the offers endpoints.
+- Shared API v10 (`src/OpenApi/shared.json`).
 - [Offers API v11](https://api.bol.com/registry/api-definitions/offers/offers-v11.yaml) (`src/OpenApi/offers.json`).
 
-The list is in `SpecsDownloader::SPECS`. A path or schema in a later specification replaces the one with the same name in an earlier specification. Generating the code ensures there are no typos, not every operation needs a test and future (minor) updates to the specifications can easily be applied.
+The list is in `SpecsDownloader::SPECS`. Generating the code ensures there are no typos, not every operation needs a test and future (minor) updates to the specifications can easily be applied.
 
 The generated classes contain all data required to properly map method arguments and response data to the models: the specifications are only used to generate them.
 
-To build the classes for the latest Bol Retailer API version, let the code download the newest specs with this script. Bol.com publishes the specifications in the API registry as YAML; the script converts them to JSON. 
+To build the classes for the latest version of the Offers API, let the code download the newest specification with this script. Bol.com publishes it in the API registry as YAML, the script converts it to JSON. The v10 specifications are not downloaded: bol.com no longer publishes the Shared API, and moved the promotions and product content endpoints out of the Retailer API, so downloading them would remove endpoints from the client.
 ```
 composer run-script download-specs
 ```
@@ -218,7 +211,7 @@ composer run-script generate-client
 ### Models
 The class names for models are equal to the keys of the array 'definitions' in the specifications.
 
-A schema that is one of several subtypes ('oneOf' with a discriminator) becomes an abstract model, and the subtypes extend it. Its `constructFromArray()` creates the subtype that matches the discriminator, and throws an `UnexpectedValueException` for an unknown value. A schema that is an enum becomes an enum. The generator removes the models and enums it generated before, so those that are no longer in the specifications disappear.
+A schema that is one of several subtypes ('oneOf' with a discriminator) becomes an abstract model, and the subtypes extend it. Its `constructFromArray()` creates the subtype that matches the discriminator, and throws an `UnexpectedValueException` for an unknown value. A schema that is an enum becomes an enum.
 
 To generate the Models, the following composer script may be used:
 ```
@@ -241,8 +234,8 @@ composer run-script generate-models
   ``` 
 - Operation 'get-invoices' is specified to have a string as response, while there is clearly some data model returned in JSON or XML.
 - The description of the operation 'get-invoices' contains a weird space marked as 'ENSP'.
-- Some enums are specified as one comma separated string, for example `["SUFFICIENT, INSUFFICIENT"]`. These are split into separate values.
-- Many references are wrapped in an 'allOf' with one item, to make them nullable: `{"nullable": true, "allOf": [{"$ref": "..."}]}`. These are replaced by the reference.
-- Some objects are defined inline in a property, for example the bundle prices in 'Pricing'. These are moved to a schema of their own, named after the schema and the property (`PricingBundlePrice`).
+- The Offers API v11 specification wraps many references in an 'allOf' with one item, to make them nullable: `{"nullable": true, "allOf": [{"$ref": "..."}]}`. These are replaced by the reference.
+- It defines some objects inline in a property, for example the bundle prices in 'Pricing'. These are moved to a schema of their own, named after the schema and the property (`PricingBundlePrice`).
+- It has a schema 'Product' that differs from the one in the Retailer API v10. It is renamed to 'OfferProduct'.
+- It refers to error responses in another file (`../common/responses.yaml`). Only their status code is used.
 - Schemas that no operation uses are left out.
-- The registry specifications refer to error responses in other files (`../common/responses.yaml`). Only their status code is used.

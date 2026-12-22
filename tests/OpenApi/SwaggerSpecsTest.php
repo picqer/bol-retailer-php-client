@@ -37,20 +37,6 @@ class SwaggerSpecsTest extends TestCase
         );
     }
 
-    public function testEnumAsCommaSeparatedStringIsSplit()
-    {
-        $specs = $this->specs([], [
-            'Inventory' => ['properties' => [
-                'stock' => ['type' => 'string', 'enum' => ['SUFFICIENT, INSUFFICIENT']],
-                'note' => ['type' => 'string', 'enum' => ['Some text, with a comma.']],
-            ]],
-        ])->withEnumListsSplit();
-
-        $properties = $specs->getSpecs()['components']['schemas']['Inventory']['properties'];
-        $this->assertEquals(['SUFFICIENT', 'INSUFFICIENT'], $properties['stock']['enum']);
-        $this->assertEquals(['Some text, with a comma.'], $properties['note']['enum']);
-    }
-
     public function testInlineObjectsAreMovedToSchemas()
     {
         $specs = $this->specs([], [
@@ -79,6 +65,39 @@ class SwaggerSpecsTest extends TestCase
             ['$ref' => '#/components/schemas/PricingPromiseDays'],
             $schemas['PricingPromise']['properties']['days']
         );
+    }
+
+    public function testRenamedSchemaIsRenamedInReferences()
+    {
+        $specs = $this->specs([
+            '/retailer/offers' => ['get' => ['schema' => ['$ref' => '#/components/schemas/Product']]],
+        ], [
+            'Product' => ['properties' => []],
+            'Products' => ['properties' => ['items' => ['items' => ['$ref' => '#/components/schemas/Product']]]],
+        ])->withRenamedSchemas(['Product' => 'OfferProduct'])->getSpecs();
+
+        $reference = ['$ref' => '#/components/schemas/OfferProduct'];
+        $this->assertEquals(['OfferProduct', 'Products'], array_keys($specs['components']['schemas']));
+        $this->assertEquals($reference, $specs['paths']['/retailer/offers']['get']['schema']);
+        $this->assertEquals($reference, $specs['components']['schemas']['Products']['properties']['items']['items']);
+    }
+
+    public function testMergeThrowsOnSchemaWithTheSameNameAndAnotherDefinition()
+    {
+        $this->expectExceptionMessage("Schema 'Product' is defined more than once, with different definitions");
+
+        $this->specs([], ['Product' => ['properties' => ['ean' => ['type' => 'string']]]])
+            ->merge($this->specs([], ['Product' => ['properties' => []]]));
+    }
+
+    public function testRequestOptionsAreOnlyAddedToOffers()
+    {
+        foreach (SwaggerSpecs::loadAll()->getSpecs()['paths'] as $path => $operations) {
+            foreach ($operations as $operation) {
+                $isOffers = preg_match('#^/retailer/offers(/|$)#', $path) === 1;
+                $this->assertSame($isOffers, isset($operation['x-request-options']), $path);
+            }
+        }
     }
 
     public function testUnusedSchemasAreRemoved()

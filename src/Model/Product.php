@@ -17,12 +17,24 @@ class Product extends AbstractModel
     public function getModelDefinition(): array
     {
         return [
-            'bolProductId' => [ 'model' => null, 'enum' => null, 'array' => false ],
+            'ean' => [ 'model' => null, 'enum' => null, 'array' => false ],
+            'relevanceScores' => [ 'model' => RelevanceScore::class, 'enum' => null, 'array' => true ],
+            'maximumPrice' => [ 'model' => null, 'enum' => null, 'array' => false ],
         ];
     }
 
     /**
-     * @var string Identifier of the product specific to bol site.
+     * @var string The EAN number associated with this product.
      */
-    public $bolProductId;
+    public $ean;
+
+    /**
+     * @var RelevanceScore[]
+     */
+    public $relevanceScores = [];
+
+    /**
+     * @var float The maximum price a product can have in order to be part of the promotion.
+     */
+    public $maximumPrice;
 }

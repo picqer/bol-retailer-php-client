@@ -27,7 +27,7 @@ class OfferResponse extends AbstractModel
             'stock' => [ 'model' => Stock::class, 'enum' => null, 'array' => false ],
             'countryAvailabilities' => [ 'model' => CountryAvailability::class, 'enum' => null, 'array' => true ],
             'condition' => [ 'model' => Condition::class, 'enum' => null, 'array' => false ],
-            'product' => [ 'model' => Product::class, 'enum' => null, 'array' => false ],
+            'product' => [ 'model' => OfferProduct::class, 'enum' => null, 'array' => false ],
             'pricing' => [ 'model' => Pricing::class, 'enum' => null, 'array' => false ],
             'fulfilment' => [ 'model' => Fulfilment::class, 'enum' => null, 'array' => false ],
         ];
@@ -92,7 +92,7 @@ class OfferResponse extends AbstractModel
     public $condition;
 
     /**
-     * @var Product
+     * @var OfferProduct
      */
     public $product;
 
@@ -130,6 +130,6 @@ class OfferResponse extends AbstractModel
      */
     public function setBolProductId(string $bolProductId): void
     {
-        $this->product = Product::constructFromArray(['bolProductId' => $bolProductId]);
+        $this->product = OfferProduct::constructFromArray(['bolProductId' => $bolProductId]);
     }
 }
