@@ -112,7 +112,7 @@ class OfferResponse extends AbstractModel
             return null;
         }
 
-        return \DateTime::createFromFormat(\DateTime::ATOM, $this->lastModifiedDateTime);
+        return new \DateTime($this->lastModifiedDateTime);
     }
 
     /**

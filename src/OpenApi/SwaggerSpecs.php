@@ -32,7 +32,7 @@ class SwaggerSpecs
             $specs = $specs
                 ->withRenamedSchemas($spec['renameSchemas'] ?? [])
                 ->withRequestOptions($spec['requestOptions'] ?? [])
-                ->withNullableAccessors($spec['nullableAccessors'] ?? false)
+                ->withTolerantGetters($spec['tolerantGetters'] ?? false)
                 ->withoutUnusedSchemas();
 
             $result = $result->merge($specs);
@@ -145,15 +145,16 @@ class SwaggerSpecs
     }
 
     /**
-     * Marks every schema, so the ModelGenerator generates getters that return null for a missing optional value.
+     * Marks every schema, so the ModelGenerator generates getters that accept missing optional values and date-times
+     * with fractions of a second.
      */
-    public function withNullableAccessors(bool $enabled): SwaggerSpecs
+    public function withTolerantGetters(bool $enabled): SwaggerSpecs
     {
         $resultSpecs = $this->specs;
 
         if ($enabled) {
             foreach (array_keys($resultSpecs['components']['schemas']) as $type) {
-                $resultSpecs['components']['schemas'][$type]['x-nullable-accessors'] = true;
+                $resultSpecs['components']['schemas'][$type]['x-tolerant-getters'] = true;
             }
         }
 

@@ -14,8 +14,9 @@ class SpecsDownloader
      * - renameSchemas: new names for schemas that have the same name as another schema in an earlier specification.
      * - normalize: whether to rewrite constructions that only the specifications in the API registry use.
      * - requestOptions: options that are added to every request of the specification, see BaseClient::request().
-     * - nullableAccessors: whether the getter of a value in a related model, such as getBolProductId(), returns null
-     *   when the specification does not guarantee that value. Without it, that getter throws a TypeError.
+     * - tolerantGetters: whether the generated getters accept everything the specification allows. A getter of a value
+     *   in a related model, such as getBolProductId(), returns null when that value is missing. A getter of a date-time
+     *   accepts fractions of a second. Without this option, both throw a TypeError.
      */
     public const SPECS = [
         // Bol.com no longer publishes these two in this form: the shared specification is gone, and the retailer
@@ -34,7 +35,7 @@ class SpecsDownloader
             'renameSchemas' => ['Product' => 'OfferProduct'],
             'normalize' => true,
             'requestOptions' => ['explodeQuery' => true, 'omitEmptyArrays' => true],
-            'nullableAccessors' => true,
+            'tolerantGetters' => true,
         ],
     ];
 

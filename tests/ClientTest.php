@@ -173,6 +173,7 @@ class ClientTest extends TestCase
         [$newOffer, $secondhandOffer] = $offerList->offers;
         $this->assertInstanceOf(OfferResponse::class, $newOffer);
         $this->assertEquals('0000007740404', $newOffer->ean);
+        $this->assertEquals('2026-12-01T10:15:30.089112+01:00', $newOffer->getLastModifiedDateTime()->format('Y-m-d\TH:i:s.uP'));
         $this->assertEquals(5, $newOffer->stock->correctedStock);
         $this->assertEquals('9200000045327288', $newOffer->product->bolProductId);
         $this->assertEquals(CountryCode::BE, $newOffer->countryAvailabilities[1]->countryCode);

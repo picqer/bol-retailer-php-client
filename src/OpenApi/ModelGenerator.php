@@ -394,7 +394,11 @@ class ModelGenerator
             $code[] = '            return null;';
             $code[] = '        }';
             $code[] = '';
-            $code[] = sprintf('        return \DateTime::createFromFormat(\DateTime::ATOM, $this->%s);', $name);
+            if ($modelSchema['x-tolerant-getters'] ?? false) {
+                $code[] = sprintf('        return new \DateTime($this->%s);', $name);
+            } else {
+                $code[] = sprintf('        return \DateTime::createFromFormat(\DateTime::ATOM, $this->%s);', $name);
+            }
             $code[] = '    }';
         }
     }
@@ -563,7 +567,7 @@ class ModelGenerator
                 'monoFieldName' => $subPropName,
                 'monoFieldType' => $subPropType,
                 'array' => $isArray,
-                'nullable' => ($modelSchema['x-nullable-accessors'] ?? false) && ! $isGuaranteed,
+                'nullable' => ($modelSchema['x-tolerant-getters'] ?? false) && ! $isGuaranteed,
             ];
         }
 

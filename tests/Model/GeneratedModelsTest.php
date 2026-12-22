@@ -88,4 +88,23 @@ class GeneratedModelsTest extends TestCase
     {
         $this->assertSame($expected, OfferResponse::constructFromArray($data)->getBolProductId());
     }
+
+    public static function provideLastModifiedDateTimes(): array
+    {
+        return [
+            'microseconds' => ['2026-12-22T08:21:57.089112+01:00', '2026-12-22T08:21:57.089112+01:00'],
+            'milliseconds' => ['2026-12-22T08:21:57.089+01:00', '2026-12-22T08:21:57.089000+01:00'],
+            'whole seconds' => ['2026-12-22T08:21:57+01:00', '2026-12-22T08:21:57.000000+01:00'],
+            'UTC' => ['2026-12-22T07:21:57.089112Z', '2026-12-22T07:21:57.089112+00:00'],
+            'missing' => [null, null],
+        ];
+    }
+
+    #[DataProvider('provideLastModifiedDateTimes')]
+    public function testLastModifiedDateTimeOfOffer(?string $value, ?string $expected)
+    {
+        $offer = OfferResponse::constructFromArray(['lastModifiedDateTime' => $value]);
+
+        $this->assertSame($expected, $offer->getLastModifiedDateTime()?->format('Y-m-d\TH:i:s.uP'));
+    }
 }

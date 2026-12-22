@@ -9,7 +9,7 @@ X-RateLimit-Reset: 1
     {
       "offerId": "6ff736b5-cdd0-4150-8c67-78269ee986f5",
       "ean": "0000007740404",
-      "lastModifiedDateTime": "2026-12-01T10:15:30+01:00",
+      "lastModifiedDateTime": "2026-12-01T10:15:30.089112+01:00",
       "reference": "AX1234",
       "onHoldByRetailer": false,
       "stock": {
