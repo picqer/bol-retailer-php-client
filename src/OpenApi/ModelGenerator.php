@@ -436,13 +436,15 @@ class ModelGenerator
                 $code[] = sprintf('        }, $this->%s);', $fieldName);
                 $code[] = '    }';
             } else {
+                $nullable = $fieldProps['nullable'];
+
                 $code[] = '    /**';
                 $code[] = sprintf('     * Returns %s from %s.', $accessorName, $fieldName);
-                $code[] = sprintf('     * @return %s %s from %s.', $accessorTypeDoc, ucfirst($accessorName), $fieldName);
+                $code[] = sprintf('     * @return %s%s %s from %s.', $accessorTypeDoc, $nullable ? '|null' : '', ucfirst($accessorName), $fieldName);
                 $code[] = '     */';
-                $code[] = sprintf('    public function get%s(): %s', ucfirst($accessorFullName), $accessorTypePhp);
+                $code[] = sprintf('    public function get%s(): %s%s', ucfirst($accessorFullName), $nullable ? '?' : '', $accessorTypePhp);
                 $code[] = '    {';
-                $code[] = sprintf('        return $this->%s->%s;', $fieldName, $fieldProps['monoFieldName']);
+                $code[] = sprintf('        return $this->%s%s->%s;', $fieldName, $nullable ? '?' : '', $fieldProps['monoFieldName']);
                 $code[] = '    }';
             }
 
@@ -553,11 +555,15 @@ class ModelGenerator
                 throw new \Exception('Unknown sub property type');
             }
 
+            $isGuaranteed = in_array($propName, $modelSchema['required'] ?? [])
+                && in_array($subPropName, $this->specs['components']['schemas'][$propType]['required'] ?? []);
+
             $fields[$propName] = [
                 'fieldType' => $propType,
                 'monoFieldName' => $subPropName,
                 'monoFieldType' => $subPropType,
                 'array' => $isArray,
+                'nullable' => ($modelSchema['x-nullable-accessors'] ?? false) && ! $isGuaranteed,
             ];
         }
 

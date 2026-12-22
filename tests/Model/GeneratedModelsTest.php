@@ -7,6 +7,7 @@ use PHPUnit\Framework\TestCase;
 use Picqer\BolRetailerV10\Enum\ConditionCategory;
 use Picqer\BolRetailerV10\Model\Condition;
 use Picqer\BolRetailerV10\Model\NewCondition;
+use Picqer\BolRetailerV10\Model\OfferResponse;
 use Picqer\BolRetailerV10\Model\RefurbishedCondition;
 use Picqer\BolRetailerV10\Model\SecondhandCondition;
 
@@ -71,5 +72,20 @@ class GeneratedModelsTest extends TestCase
 
         $this->assertInstanceOf(NewCondition::class, $condition);
         $this->assertEquals(['category' => ConditionCategory::NEW], $condition->toArray());
+    }
+
+    public static function provideOffersWithBolProductId(): array
+    {
+        return [
+            'known product' => [['product' => ['bolProductId' => '9200000045327288']], '9200000045327288'],
+            'offer without product' => [['unknownProductTitle' => 'Unknown product'], null],
+            'product without id' => [['product' => []], null],
+        ];
+    }
+
+    #[DataProvider('provideOffersWithBolProductId')]
+    public function testBolProductIdOfOfferIsNullWhenMissing(array $data, ?string $expected)
+    {
+        $this->assertSame($expected, OfferResponse::constructFromArray($data)->getBolProductId());
     }
 }

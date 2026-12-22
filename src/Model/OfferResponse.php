@@ -117,11 +117,11 @@ class OfferResponse extends AbstractModel
 
     /**
      * Returns bolProductId from product.
-     * @return string BolProductId from product.
+     * @return string|null BolProductId from product.
      */
-    public function getBolProductId(): string
+    public function getBolProductId(): ?string
     {
-        return $this->product->bolProductId;
+        return $this->product?->bolProductId;
     }
 
     /**

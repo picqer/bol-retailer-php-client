@@ -32,6 +32,7 @@ class SwaggerSpecs
             $specs = $specs
                 ->withRenamedSchemas($spec['renameSchemas'] ?? [])
                 ->withRequestOptions($spec['requestOptions'] ?? [])
+                ->withNullableAccessors($spec['nullableAccessors'] ?? false)
                 ->withoutUnusedSchemas();
 
             $result = $result->merge($specs);
@@ -137,6 +138,22 @@ class SwaggerSpecs
                 foreach (array_keys($operations) as $method) {
                     $resultSpecs['paths'][$path][$method]['x-request-options'] = $options;
                 }
+            }
+        }
+
+        return new SwaggerSpecs($resultSpecs);
+    }
+
+    /**
+     * Marks every schema, so the ModelGenerator generates getters that return null for a missing optional value.
+     */
+    public function withNullableAccessors(bool $enabled): SwaggerSpecs
+    {
+        $resultSpecs = $this->specs;
+
+        if ($enabled) {
+            foreach (array_keys($resultSpecs['components']['schemas']) as $type) {
+                $resultSpecs['components']['schemas'][$type]['x-nullable-accessors'] = true;
             }
         }
 
