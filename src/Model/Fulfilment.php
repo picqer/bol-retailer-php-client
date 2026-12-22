@@ -18,18 +18,30 @@ class Fulfilment extends AbstractModel
     {
         return [
             'method' => [ 'model' => null, 'enum' => Enum\FulfilmentMethod::class, 'array' => false ],
-            'deliveryCode' => [ 'model' => null, 'enum' => Enum\FulfilmentDeliveryCode::class, 'array' => false ],
+            'schedule' => [ 'model' => null, 'enum' => Enum\FulfilmentSchedule::class, 'array' => false ],
+            'profileId' => [ 'model' => null, 'enum' => null, 'array' => false ],
+            'deliveryPromise' => [ 'model' => FulfilmentDeliveryPromise::class, 'enum' => null, 'array' => false ],
         ];
     }
 
     /**
-     * @var Enum\FulfilmentMethod The fulfilment method. Fulfilled by the retailer (FBR) or fulfilled by bol.com (FBB).
+     * @var Enum\FulfilmentMethod
      */
     public $method;
 
     /**
-     * @var Enum\FulfilmentDeliveryCode The delivery promise that applies to this offer. This value will only be used in
-     * combination with fulfilmentMethod 'FBR'.
+     * @var Enum\FulfilmentSchedule
      */
-    public $deliveryCode;
+    public $schedule;
+
+    /**
+     * @var string The identifier of the delivery promise profile.
+     */
+    public $profileId;
+
+    /**
+     * @var FulfilmentDeliveryPromise Specifies the expected delivery timeframe for the offer. This value will only be
+     * used in combination with fulfilmentMethod 'FBR'.
+     */
+    public $deliveryPromise;
 }

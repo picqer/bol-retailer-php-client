@@ -9,8 +9,18 @@ use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Picqer\BolRetailerV10\Client;
 use GuzzleHttp\Client as HttpClient;
+use Picqer\BolRetailerV10\Enum\CountryCode;
+use Picqer\BolRetailerV10\Enum\State;
 use Picqer\BolRetailerV10\Model\AbstractModel;
+use Picqer\BolRetailerV10\Model\ContentReason;
+use Picqer\BolRetailerV10\Model\CreateOfferRequest;
+use Picqer\BolRetailerV10\Model\NewCondition;
+use Picqer\BolRetailerV10\Model\OfferResponse;
 use Picqer\BolRetailerV10\Model\OrderItem;
+use Picqer\BolRetailerV10\Model\PatchOfferRequest;
+use Picqer\BolRetailerV10\Model\PricingReason;
+use Picqer\BolRetailerV10\Model\SecondhandCondition;
+use Picqer\BolRetailerV10\Model\UpdateStock;
 
 #[AllowMockObjectsWithoutExpectations]
 class ClientTest extends TestCase
@@ -94,24 +104,6 @@ class ClientTest extends TestCase
         $this->assertEquals([], $deliveryOptions);
     }
 
-    public function testMethodWrapsScalarArgumentToMonoFieldRequest()
-    {
-        $body = null;
-        $this->httpClientMock->method('request')->with('POST')
-            ->willReturnCallback(function ($method, $uri, $options) use (&$body) {
-                $body = $options['body'] ?? '';
-                return Message::parseResponse(file_get_contents(__DIR__ . '/Fixtures/http/202-offers-export'));
-            });
-
-        $expectedBody = json_encode([
-            'format' => 'CSV'
-        ]);
-
-        $this->client->postOfferExport('CSV');
-
-        $this->assertEquals($expectedBody, $body);
-    }
-
     public function testMethodWrapsArrayArgumentToMonoFieldRequest()
     {
         $body = null;
@@ -145,5 +137,131 @@ class ClientTest extends TestCase
 
         $reducedOrders = $this->client->getOrders();
         $this->assertEquals([], $reducedOrders);
+    }
+
+    public function testGetOffersSendsFiltersAsV11Query()
+    {
+        $this->httpClientMock->expects($this->once())->method('request')
+            ->with('GET', 'https://api.bol.com/retailer/offers', $this->callback(function ($options) {
+                $this->assertEquals('application/vnd.retailer.v11+json', $options['headers']['Accept']);
+                $this->assertEquals(
+                    'eans=0000007740404&eans=8712345678904&for-sale=true&page-size=25&cursor=eyJpZCI6MTA1fQ%3D%3D',
+                    $options['query']
+                );
+                return true;
+            }))
+            ->willReturn(Message::parseResponse(file_get_contents(__DIR__ . '/Fixtures/http/200-offers-v11')));
+
+        $this->client->getOffers(
+            eans: ['0000007740404', '8712345678904'],
+            forSale: true,
+            pageSize: 25,
+            cursor: 'eyJpZCI6MTA1fQ=='
+        );
+    }
+
+    public function testGetOffersReturnsOffersAndNextCursor()
+    {
+        $this->httpClientMock->method('request')
+            ->willReturn(Message::parseResponse(file_get_contents(__DIR__ . '/Fixtures/http/200-offers-v11')));
+
+        $offerList = $this->client->getOffers();
+
+        $this->assertEquals('eyJpZCI6MTA1fQ==', $offerList->page->nextCursor);
+        $this->assertCount(2, $offerList->offers);
+
+        [$newOffer, $secondhandOffer] = $offerList->offers;
+        $this->assertInstanceOf(OfferResponse::class, $newOffer);
+        $this->assertEquals('0000007740404', $newOffer->ean);
+        $this->assertEquals('2026-12-01T10:15:30.089112+01:00', $newOffer->getLastModifiedDateTime()->format('Y-m-d\TH:i:s.uP'));
+        $this->assertEquals(5, $newOffer->stock->correctedStock);
+        $this->assertEquals('9200000045327288', $newOffer->product->bolProductId);
+        $this->assertEquals(CountryCode::BE, $newOffer->countryAvailabilities[1]->countryCode);
+        $this->assertEquals(9.99, $newOffer->pricing->bundlePrices[0]->unitPrice);
+        $this->assertEquals(2, $newOffer->fulfilment->deliveryPromise->maximumDaysToCustomer);
+        $this->assertInstanceOf(NewCondition::class, $newOffer->condition);
+
+        $this->assertEquals('Unknown product', $secondhandOffer->unknownProductTitle);
+        $this->assertInstanceOf(SecondhandCondition::class, $secondhandOffer->condition);
+        $this->assertEquals(State::AS_NEW, $secondhandOffer->condition->state);
+    }
+
+    public function testGetOfferReturnsNullWhenNotFound()
+    {
+        $this->httpClientMock->method('request')
+            ->willReturn(Message::parseResponse(file_get_contents(__DIR__ . '/Fixtures/http/404-not-found')));
+
+        $this->assertNull($this->client->getOffer('6ff736b5-cdd0-4150-8c67-78269ee986f5'));
+    }
+
+    public function testCreateOfferReturnsOfferId()
+    {
+        $body = null;
+        $this->httpClientMock->expects($this->once())->method('request')
+            ->with('POST', 'https://api.bol.com/retailer/offers')
+            ->willReturnCallback(function ($method, $uri, $options) use (&$body) {
+                $this->assertEquals('application/vnd.retailer.v11+json', $options['headers']['Content-Type']);
+                $body = $options['body'];
+                return Message::parseResponse(file_get_contents(__DIR__ . '/Fixtures/http/201-offer-created'));
+            });
+
+        $offer = $this->client->createOffer(CreateOfferRequest::constructFromArray([
+            'ean' => '0000007740404',
+            'condition' => ['category' => 'NEW'],
+            'pricing' => ['bundlePrices' => [['quantity' => 1, 'unitPrice' => 9.99]]],
+            'fulfilment' => ['method' => 'FBR'],
+            'stock' => ['amount' => 5, 'managedByRetailer' => false],
+        ]));
+
+        $this->assertEquals('6ff736b5-cdd0-4150-8c67-78269ee986f5', $offer->offerId);
+        $this->assertEquals(json_encode([
+            'ean' => '0000007740404',
+            'condition' => ['category' => 'NEW'],
+            'pricing' => ['bundlePrices' => [['quantity' => 1, 'unitPrice' => 9.99]]],
+            'fulfilment' => ['method' => 'FBR'],
+            'stock' => ['amount' => 5, 'managedByRetailer' => false],
+        ]), $body);
+    }
+
+    public function testUpdateOfferPatchesOnlyTheGivenFields()
+    {
+        $body = null;
+        $this->httpClientMock->expects($this->once())->method('request')
+            ->with('PATCH', 'https://api.bol.com/retailer/offers/6ff736b5-cdd0-4150-8c67-78269ee986f5')
+            ->willReturnCallback(function ($method, $uri, $options) use (&$body) {
+                $this->assertEquals('application/vnd.retailer.v11+json', $options['headers']['Content-Type']);
+                $body = $options['body'];
+                return Message::parseResponse(file_get_contents(__DIR__ . '/Fixtures/http/204-no-content'));
+            });
+
+        $patchOfferRequest = new PatchOfferRequest();
+        $patchOfferRequest->stock = UpdateStock::constructFromArray(['amount' => 5, 'managedByRetailer' => false]);
+
+        $this->client->updateOffer('6ff736b5-cdd0-4150-8c67-78269ee986f5', $patchOfferRequest);
+
+        $this->assertEquals('{"stock":{"amount":5,"managedByRetailer":false}}', $body);
+    }
+
+    public function testDeleteOfferAcceptsNoContent()
+    {
+        $this->httpClientMock->expects($this->once())->method('request')
+            ->with('DELETE', 'https://api.bol.com/retailer/offers/6ff736b5-cdd0-4150-8c67-78269ee986f5')
+            ->willReturn(Message::parseResponse(file_get_contents(__DIR__ . '/Fixtures/http/204-no-content')));
+
+        $this->client->deleteOffer('6ff736b5-cdd0-4150-8c67-78269ee986f5');
+    }
+
+    public function testGetNotForSaleReasonsReturnsReasonPerCategory()
+    {
+        $this->httpClientMock->method('request')
+            ->willReturn(Message::parseResponse(file_get_contents(__DIR__ . '/Fixtures/http/200-not-for-sale-reasons')));
+
+        $notForSaleReasons = $this->client->getNotForSaleReasons('6ff736b5-cdd0-4150-8c67-78269ee986f5');
+
+        [$priceReason, $contentReason] = $notForSaleReasons->countries[0]->reasons;
+        $this->assertInstanceOf(PricingReason::class, $priceReason);
+        $this->assertEquals('Price too high', $priceReason->description);
+        $this->assertInstanceOf(ContentReason::class, $contentReason);
+        $this->assertEquals('Title', $contentReason->missingAttributes[0]->name);
     }
 }

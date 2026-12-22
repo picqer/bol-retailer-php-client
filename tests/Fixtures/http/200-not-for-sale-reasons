@@ -1,0 +1,31 @@
+HTTP/1.1 200 OK
+Content-Type: application/vnd.retailer.v11+json;charset=UTF-8
+X-RateLimit-Limit: 25
+X-RateLimit-Remaining: 24
+X-RateLimit-Reset: 1
+
+{
+  "offerId": "6ff736b5-cdd0-4150-8c67-78269ee986f5",
+  "countries": [
+    {
+      "countryCode": "NL",
+      "reasons": [
+        {
+          "category": "PRICE",
+          "code": "4000-1",
+          "description": "Price too high"
+        },
+        {
+          "category": "CONTENT",
+          "code": "4004-2",
+          "description": "For this product essential product information is missing",
+          "missingAttributes": [
+            {
+              "name": "Title"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

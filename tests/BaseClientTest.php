@@ -798,4 +798,38 @@ class BaseClientTest extends TestCase
         $this->assertArrayHasKey('query', $actualOptions);
         $this->assertEquals(['foo' => 'bar'], $actualOptions['query']);
     }
+
+    public function testExplodedQuerySendsArrayAsRepeatedParameterAndBooleanAsWord()
+    {
+        $this->authenticateByClientCredentials();
+
+        $actualOptions = null;
+        $response = Message::parseResponse(file_get_contents(__DIR__ . '/Fixtures/http/200-string'));
+        $this->httpClientMock
+            ->expects($this->once())
+            ->method('request')
+            ->willReturnCallback(function ($method, $uri, $options) use ($response, &$actualOptions) {
+                $actualOptions = $options;
+                return $response;
+            });
+
+        $this->client->request('GET', 'foobar', [
+            'query' => [
+                'eans' => ['0000007740404', '8712345678904'],
+                'offer-ids' => [],
+                'for-sale' => true,
+                'vvb-only' => false,
+                'date' => '2026-12-01T10:15:30+01:00',
+                'cursor' => null,
+            ],
+            'explodeQuery' => true,
+        ], [
+            '200' => 'string'
+        ]);
+
+        $this->assertEquals(
+            'eans=0000007740404&eans=8712345678904&for-sale=true&vvb-only=false&date=2026-12-01T10%3A15%3A30%2B01%3A00',
+            $actualOptions['query']
+        );
+    }
 }

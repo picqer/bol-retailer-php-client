@@ -18,54 +18,54 @@ class CreateOfferRequest extends AbstractModel
     {
         return [
             'ean' => [ 'model' => null, 'enum' => null, 'array' => false ],
+            'unknownProductTitle' => [ 'model' => null, 'enum' => null, 'array' => false ],
             'economicOperatorId' => [ 'model' => null, 'enum' => null, 'array' => false ],
-            'condition' => [ 'model' => Condition::class, 'enum' => null, 'array' => false ],
             'reference' => [ 'model' => null, 'enum' => null, 'array' => false ],
             'onHoldByRetailer' => [ 'model' => null, 'enum' => null, 'array' => false ],
-            'unknownProductTitle' => [ 'model' => null, 'enum' => null, 'array' => false ],
+            'condition' => [ 'model' => Condition::class, 'enum' => null, 'array' => false ],
             'pricing' => [ 'model' => Pricing::class, 'enum' => null, 'array' => false ],
-            'stock' => [ 'model' => StockCreate::class, 'enum' => null, 'array' => false ],
+            'countryAvailabilities' => [ 'model' => CreateCountryAvailability::class, 'enum' => null, 'array' => true ],
             'fulfilment' => [ 'model' => Fulfilment::class, 'enum' => null, 'array' => false ],
+            'stock' => [ 'model' => CreateStock::class, 'enum' => null, 'array' => false ],
         ];
     }
 
     /**
-     * @var string The EAN number associated with this product. Note: in case an ISBN is provided, the ISBN will be
-     * replaced with the actual EAN belonging to this ISBN.
+     * @var string The European Article Number (EAN) uniquely identifying the product, used for inventory and cataloging
+     * purposes. Note that in case an ISBN is provided, it will be replaced with the actual EAN belonging to this ISBN.
      */
     public $ean;
 
     /**
+     * @var string If the product is not recognized by bol, the retailer may use this field to provide a custom title
+     * for identification. Note that, in case the product is known to bol, the unknown product title will not be stored.
+     */
+    public $unknownProductTitle;
+
+    /**
      * @var string An identifier referring to the Economic operator entity (manufacturer, authorized party, importer,
      * distributor or other natural person or legal entity for whom the obligations apply with regards to the
-     * manufacturing, or making available on the market of the product in line with the applicable EU laws).
+     * manufacturing, or making available on the market of the product in line with the applicable EU laws.
      */
     public $economicOperatorId;
 
     /**
-     * @var Condition
-     */
-    public $condition;
-
-    /**
-     * @var string A user-defined reference that helps you identify this particular offer when receiving data from us.
-     * This element can optionally be left empty and has a maximum amount of 100 characters.
+     * @var string A custom reference string defined by the retailer to help identify and correlate the offer with
+     * internal systems.
      */
     public $reference;
 
     /**
-     * @var bool This field specifies whether the retailer has temporarily suspended the listing of this offer on the
-     * bol.com website. When set to true, the offer becomes invisible to customers and is not available for purchase.
-     * The default setting, false, indicates that the offer is active and visible on the website. This feature is useful
-     * for managing inventory or making updates to the offer without permanently removing it from the site.
+     * @var bool Specifies whether the offer should be listed for sale on bol. Useful for temporarily suspending
+     * visibility without deletion.
      */
     public $onHoldByRetailer;
 
     /**
-     * @var string In case the item is not known to bol.com you can use this field to identify this particular product.
-     * Note: in case the product is known to bol.com, the unknown product title will not be stored.
+     * @var Condition Describes the physical and functional state of the product, such as new, secondhand, or
+     * refurbished.
      */
-    public $unknownProductTitle;
+    public $condition;
 
     /**
      * @var Pricing
@@ -73,12 +73,48 @@ class CreateOfferRequest extends AbstractModel
     public $pricing;
 
     /**
-     * @var StockCreate
+     * @var CreateCountryAvailability[]
+     */
+    public $countryAvailabilities = [];
+
+    /**
+     * @var Fulfilment The fulfilment method. Fulfilled by the retailer (FBR) or fulfilled by bol (FBB)
+     */
+    public $fulfilment;
+
+    /**
+     * @var CreateStock
      */
     public $stock;
 
     /**
-     * @var Fulfilment
+     * Returns an array with the countryCodes from countryAvailabilities.
+     * @return Enum\CountryCode[] CountryCodes from countryAvailabilities.
      */
-    public $fulfilment;
+    public function getCountryAvailabilitiesCountryCodes(): array
+    {
+        return array_map(function ($model) {
+            return $model->countryCode;
+        }, $this->countryAvailabilities);
+    }
+
+    /**
+     * Sets countryAvailabilities by an array of countryCodes.
+     * @param Enum\CountryCode[] $countryCodes CountryCodes for countryAvailabilities.
+     */
+    public function setCountryAvailabilitiesCountryCodes(array $countryCodes): void
+    {
+        $this->countryAvailabilities = array_map(function ($countryCode) {
+            return CreateCountryAvailability::constructFromArray(['countryCode' => $countryCode]);
+        }, $countryCodes);
+    }
+
+    /**
+     * Adds a new CreateCountryAvailability to countryAvailabilities by countryCode.
+     * @param Enum\CountryCode $countryCode CountryCode for the CreateCountryAvailability to add.
+     */
+    public function addCountryAvailabilitiesCountryCode(Enum\CountryCode $countryCode): void
+    {
+        $this->countryAvailabilities[] = CreateCountryAvailability::constructFromArray(['countryCode' => $countryCode]);
+    }
 }

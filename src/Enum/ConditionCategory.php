@@ -7,4 +7,5 @@ enum ConditionCategory: string
 {
     case NEW = 'NEW';
     case SECONDHAND = 'SECONDHAND';
+    case REFURBISHED = 'REFURBISHED';
 }
