@@ -14,8 +14,10 @@ This project can easily be installed through Composer:
 composer require picqer/bol-retailer-php-client "^11"
 ```
 
-## Upgrading from version 10
-Version 11 replaces the offers endpoints with version 11 of the Offers API. All other endpoints and their models stay the same.
+## Upgrading to the Offers API v11
+Version 11 of this client only changes the offers endpoints: they now use version 11 of the Offers API. All other endpoints, such as orders, shipments and returns, still use version 10 and work the same as in version 10 of this client. If you do not use the offers endpoints, you do not have to change anything.
+
+What changes for offers:
 - `getOffers()` is new and lists your offers per page. Pass `$offerList->page->nextCursor` as `cursor` to get the next page. It replaces the offer export (`postOfferExport()` and `getOfferExport()`), and there is no replacement for the unpublished offer report (`postUnpublishedOfferReport()` and `getUnpublishedOfferReport()`).
 - `createOffer()`, `updateOffer()` and `deleteOffer()` are handled right away: they no longer return a process status. `createOffer()` returns a `RetailerOffer` with the id of the new offer.
 - `updateOffer()` sends a PATCH with only the fields you set, and replaces `putOffer()`, `updateOfferPrice()` and `updateOfferStock()`. For example, to update the stock:
@@ -28,7 +30,7 @@ Version 11 replaces the offers endpoints with version 11 of the Offers API. All 
   $client->updateOffer($offerId, $patchOfferRequest);
   ```
 - `postOffer()` is renamed to `createOffer()`, and `getOffer()` returns an `OfferResponse`. An offer of a product that bol.com knows has no product title: only an offer of an unknown product has `unknownProductTitle`. Use `getCatalogProduct()` for the title of a known product.
-- `getNotForSaleReasons()` is new.
+- `getNotForSaleReasons()` is new and returns per country why an offer is not for sale.
 - The condition of an offer is a `NewCondition`, `SecondhandCondition` or `RefurbishedCondition`, all extending `Condition`. In the same way, a reason why an offer is not for sale is a subtype of `Reason` per category.
 
 ## Usage
